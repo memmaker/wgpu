@@ -10,6 +10,8 @@ import (
 	"fmt"
 	"image"
 	"math"
+	"os"
+	"strconv"
 	"unsafe"
 
 	"github.com/gogpu/gputypes"
@@ -515,6 +517,10 @@ func (s *Surface) createSwapchain(device *Device, config *hal.SurfaceConfigurati
 	if imageCount < math.MaxUint32 {
 		imageCount++
 	}
+	// GOGPU_VK_IMAGES asks for that many images instead (within the surface's range).
+	if n, err := strconv.Atoi(os.Getenv("GOGPU_VK_IMAGES")); err == nil && n > 0 {
+		imageCount = max(uint32(n), capabilities.MinImageCount)
+	}
 	if capabilities.MaxImageCount > 0 && imageCount > capabilities.MaxImageCount {
 		imageCount = capabilities.MaxImageCount
 	}
@@ -534,6 +540,8 @@ func (s *Surface) createSwapchain(device *Device, config *hal.SurfaceConfigurati
 		"currentExtent", [2]uint32{capabilities.CurrentExtent.Width, capabilities.CurrentExtent.Height},
 		"minExtent", [2]uint32{capabilities.MinImageExtent.Width, capabilities.MinImageExtent.Height},
 		"maxExtent", [2]uint32{capabilities.MaxImageExtent.Width, capabilities.MaxImageExtent.Height},
+		"images", imageCount, "minImages", capabilities.MinImageCount, "maxImages", capabilities.MaxImageCount,
+		"presentMode", presentMode,
 	)
 
 	// Warn if the driver clamped the extent to different dimensions than
@@ -1078,7 +1086,11 @@ func (sc *Swapchain) acquireNextImage() (*SwapchainTexture, bool, error) {
 	// Pass acquireFence to vkAcquireNextImageKHR for post-acquire frame pacing.
 	// Rust wgpu: "This wait is very important on Windows to avoid bad frame pacing
 	// where the Vulkan driver is using a DXGI swapchain" (issues #8310, #8354).
+	// GOGPU_VK_NO_ACQUIRE_WAIT drops that wait (throughput over pacing).
 	fence := sc.acquireFence
+	if os.Getenv("GOGPU_VK_NO_ACQUIRE_WAIT") != "" {
+		fence = 0
+	}
 	var imageIndex uint32
 	result := vkAcquireNextImageKHR(sc.device, sc.handle, timeout, acquireSem, fence, &imageIndex)
 
