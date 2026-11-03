@@ -329,6 +329,12 @@ func queryFeatures(exts map[string]bool, glMajor, glMinor int, isES bool, glCtx 
 		features.Insert(gputypes.FeatureIndirectFirstInstance)
 	}
 
+	// MultiDrawIndirect -- desktop GL 4.3+ or ARB_multi_draw_indirect
+	if !isES && glCtx.HasMultiDrawIndirect() &&
+		((glMajor == 4 && glMinor >= 3) || glMajor > 4 || hasExtension(exts, "GL_ARB_multi_draw_indirect")) {
+		features.Insert(gputypes.FeatureMultiDrawIndirect)
+	}
+
 	return features
 }
 

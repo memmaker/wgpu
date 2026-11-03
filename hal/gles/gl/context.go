@@ -156,9 +156,11 @@ type Context struct {
 	glVertexAttribDivisor             uintptr
 
 	// Compute shaders (GL 4.3+ / ES 3.1+)
-	glDispatchCompute         uintptr
-	glDispatchComputeIndirect uintptr
-	glMemoryBarrier           uintptr
+	glDispatchCompute           uintptr
+	glDispatchComputeIndirect   uintptr
+	glMultiDrawArraysIndirect   uintptr
+	glMultiDrawElementsIndirect uintptr
+	glMemoryBarrier             uintptr
 
 	// MSAA (GL 3.2+ / ES 3.1+)
 	glTexImage2DMultisample uintptr
@@ -333,6 +335,8 @@ func (c *Context) Load(getProcAddr ProcAddressFunc) error {
 	// Compute shaders (optional - may be nil on older GL versions)
 	c.glDispatchCompute = getProcAddr("glDispatchCompute")
 	c.glDispatchComputeIndirect = getProcAddr("glDispatchComputeIndirect")
+	c.glMultiDrawArraysIndirect = getProcAddr("glMultiDrawArraysIndirect")
+	c.glMultiDrawElementsIndirect = getProcAddr("glMultiDrawElementsIndirect")
 	c.glMemoryBarrier = getProcAddr("glMemoryBarrier")
 
 	// MSAA (optional - may be nil on older GL versions)
@@ -1232,4 +1236,22 @@ func cString(s string) (*byte, func()) {
 	buf := make([]byte, len(s)+1)
 	copy(buf, s)
 	return &buf[0], func() {} // No-op free since Go manages memory
+}
+
+// HasMultiDrawIndirect reports whether MultiDraw*Indirect can be called
+// (OpenGL 4.3+ or ARB_multi_draw_indirect).
+func (c *Context) HasMultiDrawIndirect() bool {
+	return c.glMultiDrawArraysIndirect != 0 && c.glMultiDrawElementsIndirect != 0
+}
+
+// MultiDrawArraysIndirect draws drawCount records of the bound
+// GL_DRAW_INDIRECT_BUFFER, stride bytes apart, from byte offset indirect.
+func (c *Context) MultiDrawArraysIndirect(mode uint32, indirect uintptr, drawCount, stride int32) {
+	syscall.SyscallN(c.glMultiDrawArraysIndirect, uintptr(mode), indirect, uintptr(drawCount), uintptr(stride))
+}
+
+// MultiDrawElementsIndirect draws drawCount indexed records of the bound
+// GL_DRAW_INDIRECT_BUFFER, stride bytes apart, from byte offset indirect.
+func (c *Context) MultiDrawElementsIndirect(mode, typ uint32, indirect uintptr, drawCount, stride int32) {
+	syscall.SyscallN(c.glMultiDrawElementsIndirect, uintptr(mode), uintptr(typ), indirect, uintptr(drawCount), uintptr(stride))
 }

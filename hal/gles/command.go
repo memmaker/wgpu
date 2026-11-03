@@ -472,6 +472,7 @@ type RenderPassEncoder struct {
 	vertexBuffers []*Buffer
 	indexBuffer   *Buffer
 	indexFormat   gputypes.IndexFormat
+	indexOffset   uint64
 	stencilRef    uint32
 	fbHeight      uint32 // Framebuffer height for MSAA resolve blit Y-flip
 
@@ -632,6 +633,7 @@ func (e *RenderPassEncoder) SetIndexBuffer(buffer hal.Buffer, format gputypes.In
 	}
 	e.indexBuffer = buf
 	e.indexFormat = format
+	e.indexOffset = offset
 
 	e.encoder.commands = append(e.encoder.commands, &SetIndexBufferCommand{
 		buffer: buf,
@@ -707,24 +709,49 @@ func (e *RenderPassEncoder) DrawIndexed(args gputypes.DrawIndexedArgs) {
 		baseVertex:    args.BaseVertex,
 		firstInstance: args.FirstInstance,
 		indexFormat:   e.indexFormat,
+		indexOffset:   e.indexOffset,
 		topology:      topology,
 	})
 }
 
-// DrawIndirect is not implemented by the GLES backend.
+// DrawIndirect draws drawCount records of buffer from offset
+// (glMultiDrawArraysIndirect, OpenGL 4.3+; FeatureMultiDrawIndirect).
 func (e *RenderPassEncoder) DrawIndirect(buffer hal.Buffer, offset uint64, drawCount uint32) {
-	_ = buffer
-	_ = offset
-	_ = drawCount
+	buf, ok := buffer.(*Buffer)
+	if !ok || drawCount == 0 {
+		return
+	}
+	e.encoder.commands = append(e.encoder.commands, &DrawIndirectCommand{
+		buffer: buf, offset: offset, drawCount: drawCount, topology: e.topology(),
+	})
 }
 
-// DrawIndexedIndirect is not implemented by the GLES backend.
+// DrawIndexedIndirect draws drawCount indexed records of buffer from offset
+// (glMultiDrawElementsIndirect, OpenGL 4.3+; FeatureMultiDrawIndirect).
 // OpenGL cannot apply a WebGPU index-buffer base offset to an indirect record
-// without translating that record or the bound index buffer.
+// without translating that record or the bound index buffer: with an offset
+// index buffer nothing is drawn.
 func (e *RenderPassEncoder) DrawIndexedIndirect(buffer hal.Buffer, offset uint64, drawCount uint32) {
-	_ = buffer
-	_ = offset
-	_ = drawCount
+	buf, ok := buffer.(*Buffer)
+	if !ok || drawCount == 0 {
+		return
+	}
+	if e.indexOffset != 0 {
+		hal.Logger().Warn("gles: indexed indirect draw with an index buffer offset is not supported", "offset", e.indexOffset)
+		return
+	}
+	e.encoder.commands = append(e.encoder.commands, &DrawIndirectCommand{
+		buffer: buf, offset: offset, drawCount: drawCount, topology: e.topology(),
+		indexed: true, indexFormat: e.indexFormat,
+	})
+}
+
+// topology is the current pipeline's primitive topology.
+func (e *RenderPassEncoder) topology() gputypes.PrimitiveTopology {
+	if e.pipeline != nil {
+		return e.pipeline.primitiveTopology
+	}
+	return gputypes.PrimitiveTopologyTriangleList
 }
 
 // DrawIndirectCount is not supported by the GLES backend.
@@ -1632,6 +1659,7 @@ type DrawIndexedCommand struct {
 	baseVertex                int32
 	firstInstance             uint32
 	indexFormat               gputypes.IndexFormat
+	indexOffset               uint64 // SetIndexBuffer's offset
 	topology                  gputypes.PrimitiveTopology
 }
 
@@ -1651,7 +1679,7 @@ func (c *DrawIndexedCommand) Execute(ctx *gl.Context) {
 		indexSize = 4
 	}
 
-	offset := uintptr(c.firstIndex) * indexSize
+	offset := uintptr(c.indexOffset) + uintptr(c.firstIndex)*indexSize
 	mode := primitiveTopologyToGL(c.topology)
 
 	switch {
@@ -1664,6 +1692,32 @@ func (c *DrawIndexedCommand) Execute(ctx *gl.Context) {
 	default:
 		ctx.DrawElementsInstanced(mode, int32(c.indexCount), indexType, offset, int32(c.instanceCount))
 	}
+}
+
+// DrawIndirectCommand executes drawCount indirect draws from a buffer.
+type DrawIndirectCommand struct {
+	buffer      *Buffer
+	offset      uint64
+	drawCount   uint32
+	topology    gputypes.PrimitiveTopology
+	indexed     bool
+	indexFormat gputypes.IndexFormat
+}
+
+func (c *DrawIndirectCommand) Execute(ctx *gl.Context) {
+	repoint(ctx) // a record's base vertex can't add the cached attribute offset
+	ctx.BindBuffer(gl.DRAW_INDIRECT_BUFFER, c.buffer.id)
+	mode := primitiveTopologyToGL(c.topology)
+	if !c.indexed {
+		ctx.MultiDrawArraysIndirect(mode, uintptr(c.offset), int32(c.drawCount), 16)
+	} else {
+		indexType := uint32(gl.UNSIGNED_SHORT)
+		if c.indexFormat == gputypes.IndexFormatUint32 {
+			indexType = gl.UNSIGNED_INT
+		}
+		ctx.MultiDrawElementsIndirect(mode, indexType, uintptr(c.offset), int32(c.drawCount), 20)
+	}
+	ctx.BindBuffer(gl.DRAW_INDIRECT_BUFFER, 0)
 }
 
 // CopyBufferCommand copies between buffers.

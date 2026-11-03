@@ -44,6 +44,8 @@ var (
 	cifVoid5AttribI  types.CallInterface // void fn(uint32, int32, uint32, int32, uintptr)
 	cifVoid5FBO      types.CallInterface // void fn(uint32, uint32, uint32, uint32, int32)
 	cifVoid9TexImg   types.CallInterface // void fn(uint32, int32, int32, int32, int32, int32, uint32, uint32, void*)
+	cifVoid4MDArr    types.CallInterface // void fn(uint32, void*, int32, int32)
+	cifVoid5MDElem   types.CallInterface // void fn(uint32, uint32, void*, int32, int32)
 	cifVoid10TexImg  types.CallInterface // void fn(uint32, int32, int32, int32, int32, int32, int32, uint32, uint32, void*)
 	cifVoid11TexImg  types.CallInterface // void fn(uint32, int32, int32*6, uint32, uint32, void*)
 	cifVoid4Draw     types.CallInterface // void fn(uint32, int32, int32, int32)
@@ -338,6 +340,33 @@ func initCommonCallInterfaces() error {
 		return err
 	}
 
+	// void fn(uint32, void*, int32, int32) - MultiDrawArraysIndirect
+	err = ffi.PrepareCallInterface(&cifVoid4MDArr, types.DefaultCall,
+		types.VoidTypeDescriptor,
+		[]*types.TypeDescriptor{
+			types.UInt32TypeDescriptor,
+			types.PointerTypeDescriptor,
+			types.SInt32TypeDescriptor,
+			types.SInt32TypeDescriptor,
+		})
+	if err != nil {
+		return err
+	}
+
+	// void fn(uint32, uint32, void*, int32, int32) - MultiDrawElementsIndirect
+	err = ffi.PrepareCallInterface(&cifVoid5MDElem, types.DefaultCall,
+		types.VoidTypeDescriptor,
+		[]*types.TypeDescriptor{
+			types.UInt32TypeDescriptor,
+			types.UInt32TypeDescriptor,
+			types.PointerTypeDescriptor,
+			types.SInt32TypeDescriptor,
+			types.SInt32TypeDescriptor,
+		})
+	if err != nil {
+		return err
+	}
+
 	// void fn(uint32, uint32, uint32, uint32, int32) - FramebufferTexture2D
 	err = ffi.PrepareCallInterface(&cifVoid5FBO, types.DefaultCall,
 		types.VoidTypeDescriptor,
@@ -625,9 +654,11 @@ type Context struct {
 	glVertexAttribDivisor             unsafe.Pointer
 
 	// Compute shaders (GL 4.3+ / ES 3.1+)
-	glDispatchCompute         unsafe.Pointer
-	glDispatchComputeIndirect unsafe.Pointer
-	glMemoryBarrier           unsafe.Pointer
+	glDispatchCompute           unsafe.Pointer
+	glDispatchComputeIndirect   unsafe.Pointer
+	glMultiDrawArraysIndirect   unsafe.Pointer
+	glMultiDrawElementsIndirect unsafe.Pointer
+	glMemoryBarrier             unsafe.Pointer
 
 	// MSAA (GL 3.2+ / ES 3.1+)
 	glTexImage2DMultisample unsafe.Pointer
@@ -835,6 +866,8 @@ func (c *Context) Load(getProcAddr ProcAddressFunc, isGLES ...bool) error {
 	// Compute shaders (optional - may be nil on older GL versions)
 	c.glDispatchCompute = getProcAddr("glDispatchCompute")
 	c.glDispatchComputeIndirect = getProcAddr("glDispatchComputeIndirect")
+	c.glMultiDrawArraysIndirect = getProcAddr("glMultiDrawArraysIndirect")
+	c.glMultiDrawElementsIndirect = getProcAddr("glMultiDrawElementsIndirect")
 	c.glMemoryBarrier = getProcAddr("glMemoryBarrier")
 
 	// MSAA (optional - may be nil on older GL versions)
@@ -2279,4 +2312,35 @@ func cString(s string) (*byte, func()) {
 	buf := make([]byte, len(s)+1)
 	copy(buf, s)
 	return &buf[0], func() {} // No-op free since Go manages memory
+}
+
+// HasMultiDrawIndirect reports whether MultiDraw*Indirect can be called
+// (OpenGL 4.3+ or ARB_multi_draw_indirect).
+func (c *Context) HasMultiDrawIndirect() bool {
+	return c.glMultiDrawArraysIndirect != nil && c.glMultiDrawElementsIndirect != nil
+}
+
+// MultiDrawArraysIndirect draws drawCount records of the bound
+// GL_DRAW_INDIRECT_BUFFER, stride bytes apart, from byte offset indirect.
+func (c *Context) MultiDrawArraysIndirect(mode uint32, indirect uintptr, drawCount, stride int32) {
+	args := [4]unsafe.Pointer{
+		unsafe.Pointer(&mode),
+		unsafe.Pointer(&indirect),
+		unsafe.Pointer(&drawCount),
+		unsafe.Pointer(&stride),
+	}
+	_, _ = ffi.CallFunction(&cifVoid4MDArr, c.glMultiDrawArraysIndirect, nil, args[:])
+}
+
+// MultiDrawElementsIndirect draws drawCount indexed records of the bound
+// GL_DRAW_INDIRECT_BUFFER, stride bytes apart, from byte offset indirect.
+func (c *Context) MultiDrawElementsIndirect(mode, typ uint32, indirect uintptr, drawCount, stride int32) {
+	args := [5]unsafe.Pointer{
+		unsafe.Pointer(&mode),
+		unsafe.Pointer(&typ),
+		unsafe.Pointer(&indirect),
+		unsafe.Pointer(&drawCount),
+		unsafe.Pointer(&stride),
+	}
+	_, _ = ffi.CallFunction(&cifVoid5MDElem, c.glMultiDrawElementsIndirect, nil, args[:])
 }
