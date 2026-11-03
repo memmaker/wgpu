@@ -161,7 +161,7 @@ func (b *stagingBelt) allocate(size uint64, data []byte) (stagingAllocation, err
 	for i := range b.activeChunks {
 		alloc, ok := b.activeChunks[i].tryAllocate(alignedSize)
 		if ok {
-			if err := b.halQueue.WriteBuffer(alloc.buffer, alloc.offset, data); err != nil {
+			if err := b.write(alloc.buffer, alloc.offset, data); err != nil {
 				b.activeChunks[i].rollback(alignedSize)
 				return stagingAllocation{}, fmt.Errorf("staging belt: write to active chunk: %w", err)
 			}
@@ -175,7 +175,7 @@ func (b *stagingBelt) allocate(size uint64, data []byte) (stagingAllocation, err
 		b.freeChunks = b.freeChunks[:len(b.freeChunks)-1]
 		alloc, _ := chunk.tryAllocate(alignedSize)
 		b.activeChunks = append(b.activeChunks, chunk)
-		if err := b.halQueue.WriteBuffer(alloc.buffer, alloc.offset, data); err != nil {
+		if err := b.write(alloc.buffer, alloc.offset, data); err != nil {
 			b.activeChunks[len(b.activeChunks)-1].rollback(alignedSize)
 			return stagingAllocation{}, fmt.Errorf("staging belt: write to recycled chunk: %w", err)
 		}
@@ -189,7 +189,7 @@ func (b *stagingBelt) allocate(size uint64, data []byte) (stagingAllocation, err
 	}
 	alloc, _ := chunk.tryAllocate(alignedSize)
 	b.activeChunks = append(b.activeChunks, chunk)
-	if err := b.halQueue.WriteBuffer(alloc.buffer, alloc.offset, data); err != nil {
+	if err := b.write(alloc.buffer, alloc.offset, data); err != nil {
 		chunk.rollback(alignedSize)
 		return stagingAllocation{}, fmt.Errorf("staging belt: write to new chunk: %w", err)
 	}
@@ -234,7 +234,7 @@ func (b *stagingBelt) allocateSingleOversized(size uint64, data []byte) (staging
 	if err != nil {
 		return stagingAllocation{}, fmt.Errorf("staging belt: create oversized buffer (%d bytes): %w", size, err)
 	}
-	if err := b.halQueue.WriteBuffer(buf, 0, data); err != nil {
+	if err := b.write(buf, 0, data); err != nil {
 		b.halDevice.DestroyBuffer(buf)
 		return stagingAllocation{}, fmt.Errorf("staging belt: write oversized buffer: %w", err)
 	}
@@ -394,6 +394,17 @@ func (b *stagingBelt) recall(completedIndex uint64) {
 	if cutoff > 0 {
 		b.closedSubmissions = b.closedSubmissions[cutoff:]
 	}
+}
+
+// write copies data into a staging buffer the GPU is done with. A queue
+// that can skip the wait for submitted work (hal.StagingWriter) does: the
+// belt only hands out chunks whose submissions completed, and waiting for
+// the whole queue on every write keeps the CPU in step with the GPU.
+func (b *stagingBelt) write(buf hal.Buffer, offset uint64, data []byte) error {
+	if w, ok := b.halQueue.(hal.StagingWriter); ok {
+		return w.WriteStagingBuffer(buf, offset, data)
+	}
+	return b.halQueue.WriteBuffer(buf, offset, data)
 }
 
 // createChunk allocates a new staging chunk buffer.

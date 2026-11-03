@@ -79,6 +79,7 @@ type Context struct {
 	glEnableVertexAttribArray  uintptr
 	glDisableVertexAttribArray uintptr
 	glVertexAttribPointer      uintptr
+	glVertexAttribIPointer     uintptr
 
 	// Textures (GL 1.1+)
 	glGenTextures    uintptr
@@ -87,6 +88,8 @@ type Context struct {
 	glActiveTexture  uintptr
 	glTexImage2D     uintptr
 	glTexSubImage2D  uintptr
+	glTexImage3D     uintptr
+	glTexSubImage3D  uintptr
 	glTexParameteri  uintptr
 	glGenerateMipmap uintptr
 
@@ -146,9 +149,11 @@ type Context struct {
 	glUniformBlockBinding  uintptr
 
 	// Instancing (GL 3.1+)
-	glDrawArraysInstanced   uintptr
-	glDrawElementsInstanced uintptr
-	glVertexAttribDivisor   uintptr
+	glDrawArraysInstanced             uintptr
+	glDrawElementsInstanced           uintptr
+	glDrawElementsBaseVertex          uintptr
+	glDrawElementsInstancedBaseVertex uintptr
+	glVertexAttribDivisor             uintptr
 
 	// Compute shaders (GL 4.3+ / ES 3.1+)
 	glDispatchCompute         uintptr
@@ -249,6 +254,7 @@ func (c *Context) Load(getProcAddr ProcAddressFunc) error {
 	c.glEnableVertexAttribArray = getProcAddr("glEnableVertexAttribArray")
 	c.glDisableVertexAttribArray = getProcAddr("glDisableVertexAttribArray")
 	c.glVertexAttribPointer = getProcAddr("glVertexAttribPointer")
+	c.glVertexAttribIPointer = getProcAddr("glVertexAttribIPointer")
 
 	// Textures
 	c.glGenTextures = getProcAddr("glGenTextures")
@@ -257,6 +263,8 @@ func (c *Context) Load(getProcAddr ProcAddressFunc) error {
 	c.glActiveTexture = getProcAddr("glActiveTexture")
 	c.glTexImage2D = getProcAddr("glTexImage2D")
 	c.glTexSubImage2D = getProcAddr("glTexSubImage2D")
+	c.glTexImage3D = getProcAddr("glTexImage3D")
+	c.glTexSubImage3D = getProcAddr("glTexSubImage3D")
 	c.glTexParameteri = getProcAddr("glTexParameteri")
 	c.glGenerateMipmap = getProcAddr("glGenerateMipmap")
 
@@ -318,6 +326,8 @@ func (c *Context) Load(getProcAddr ProcAddressFunc) error {
 	// Instancing
 	c.glDrawArraysInstanced = getProcAddr("glDrawArraysInstanced")
 	c.glDrawElementsInstanced = getProcAddr("glDrawElementsInstanced")
+	c.glDrawElementsBaseVertex = getProcAddr("glDrawElementsBaseVertex")
+	c.glDrawElementsInstancedBaseVertex = getProcAddr("glDrawElementsInstancedBaseVertex")
 	c.glVertexAttribDivisor = getProcAddr("glVertexAttribDivisor")
 
 	// Compute shaders (optional - may be nil on older GL versions)
@@ -622,6 +632,12 @@ func (c *Context) VertexAttribPointer(index uint32, size int32, typ uint32, norm
 		uintptr(typ), norm, uintptr(stride), offset)
 }
 
+// VertexAttribIPointer points an integer attribute (uvec/ivec in the shader)
+// at a buffer; VertexAttribPointer would convert the values to floats.
+func (c *Context) VertexAttribIPointer(index uint32, size int32, typ uint32, stride int32, offset uintptr) {
+	syscall.SyscallN(c.glVertexAttribIPointer, uintptr(index), uintptr(size), uintptr(typ), uintptr(stride), offset)
+}
+
 // VertexAttribDivisor sets the instance divisor for a vertex attribute.
 // divisor=0 means per-vertex, divisor=1 means per-instance.
 // Matches Rust wgpu-hal/src/gles/queue.rs vertex_attrib_divisor call.
@@ -663,6 +679,20 @@ func (c *Context) TexImage2D(target uint32, level int32, internalformat int32, w
 func (c *Context) TexSubImage2D(target uint32, level int32, xoffset, yoffset, width, height int32, format, typ uint32, pixels unsafe.Pointer) {
 	syscall.SyscallN(c.glTexSubImage2D, uintptr(target), uintptr(level),
 		uintptr(xoffset), uintptr(yoffset), uintptr(width), uintptr(height),
+		uintptr(format), uintptr(typ), uintptr(pixels))
+}
+
+// TexImage3D allocates (and with pixels fills) one level of an array or 3D texture.
+func (c *Context) TexImage3D(target uint32, level int32, internalformat int32, width, height, depth int32, border int32, format, typ uint32, pixels unsafe.Pointer) {
+	syscall.SyscallN(c.glTexImage3D, uintptr(target), uintptr(level),
+		uintptr(internalformat), uintptr(width), uintptr(height), uintptr(depth), uintptr(border),
+		uintptr(format), uintptr(typ), uintptr(pixels))
+}
+
+// TexSubImage3D writes a box of one level of an array or 3D texture.
+func (c *Context) TexSubImage3D(target uint32, level int32, xoffset, yoffset, zoffset, width, height, depth int32, format, typ uint32, pixels unsafe.Pointer) {
+	syscall.SyscallN(c.glTexSubImage3D, uintptr(target), uintptr(level),
+		uintptr(xoffset), uintptr(yoffset), uintptr(zoffset), uintptr(width), uintptr(height), uintptr(depth),
 		uintptr(format), uintptr(typ), uintptr(pixels))
 }
 
@@ -982,6 +1012,25 @@ func (c *Context) DrawArraysInstanced(mode uint32, first, count, instanceCount i
 func (c *Context) DrawElementsInstanced(mode uint32, count int32, typ uint32, indices uintptr, instanceCount int32) {
 	syscall.SyscallN(c.glDrawElementsInstanced, uintptr(mode), uintptr(count),
 		uintptr(typ), indices, uintptr(instanceCount))
+}
+
+// HasBaseVertex reports whether DrawElementsBaseVertex can be called
+// (OpenGL 3.2+, OpenGL ES 3.2+).
+func (c *Context) HasBaseVertex() bool {
+	return c.glDrawElementsBaseVertex != 0 && c.glDrawElementsInstancedBaseVertex != 0
+}
+
+// DrawElementsBaseVertex draws indexed primitives, adding baseVertex to every index.
+func (c *Context) DrawElementsBaseVertex(mode uint32, count int32, typ uint32, indices uintptr, baseVertex int32) {
+	syscall.SyscallN(c.glDrawElementsBaseVertex, uintptr(mode), uintptr(count),
+		uintptr(typ), indices, uintptr(baseVertex))
+}
+
+// DrawElementsInstancedBaseVertex draws instanced indexed primitives, adding
+// baseVertex to every index.
+func (c *Context) DrawElementsInstancedBaseVertex(mode uint32, count int32, typ uint32, indices uintptr, instanceCount, baseVertex int32) {
+	syscall.SyscallN(c.glDrawElementsInstancedBaseVertex, uintptr(mode), uintptr(count),
+		uintptr(typ), indices, uintptr(instanceCount), uintptr(baseVertex))
 }
 
 // --- Compute Shaders ---

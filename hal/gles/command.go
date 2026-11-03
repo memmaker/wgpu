@@ -6,9 +6,9 @@
 package gles
 
 import (
-	"context"
 	"log/slog"
 	"math"
+	"slices"
 	"unsafe"
 
 	"github.com/gogpu/gputypes"
@@ -153,9 +153,10 @@ func (e *CommandEncoder) CopyBufferToTexture(src hal.Buffer, dst hal.Texture, re
 		e.commands = append(e.commands, &CopyBufferToTextureCommand{
 			srcBuffer: srcBuf,
 			dstTex:    dstTex,
-			origin:    [3]uint32{region.TextureBase.Origin.X, region.TextureBase.Origin.Y, region.TextureBase.Origin.Z},
-			copySize:  [3]uint32{region.Size.Width, region.Size.Height, region.Size.DepthOrArrayLayers},
-			bufOffset: region.BufferLayout.Offset,
+			mip:       region.TextureBase.MipLevel,
+			origin:    region.TextureBase.Origin,
+			copySize:  region.Size,
+			layout:    region.BufferLayout,
 		})
 	}
 }
@@ -586,7 +587,7 @@ func (e *RenderPassEncoder) SetBindGroup(index uint32, group hal.BindGroup, offs
 	e.encoder.commands = append(e.encoder.commands, &SetBindGroupCommand{
 		index:           index,
 		group:           bg,
-		dynamicOffsets:  offsets,
+		dynamicOffsets:  slices.Clone(offsets), // runs at Submit; the caller may reuse its slice
 		maxTextureUnits: e.encoder.maxTextureUnits,
 		groupInfos:      groupInfos,
 		samplerBindMap:  samplerMap,
@@ -785,7 +786,7 @@ func (e *ComputePassEncoder) SetBindGroup(index uint32, group hal.BindGroup, off
 	e.encoder.commands = append(e.encoder.commands, &SetBindGroupCommand{
 		index:           index,
 		group:           bg,
-		dynamicOffsets:  offsets,
+		dynamicOffsets:  slices.Clone(offsets), // runs at Submit; the caller may reuse its slice
 		maxTextureUnits: e.encoder.maxTextureUnits,
 		groupInfos:      groupInfos,
 	})
@@ -1335,6 +1336,12 @@ func (c *SetBindGroupCommand) Execute(ctx *gl.Context) {
 				}
 				continue
 			}
+			// A texture this pipeline reads without a sampler (texelFetch) must not keep the sampler
+			// an earlier pipeline left on its unit: a filtering one makes an integer texture
+			// incomplete, and it reads zeros.
+			if c.samplerBindMap != nil && glBinding < uint32(len(c.samplerBindMap)) && c.samplerBindMap[glBinding] < 0 {
+				bindSampler(ctx, glBinding, 0)
+			}
 			if glBinding < uint32(len(st.tex)) {
 				if st.tex[glBinding] == texID+1 {
 					continue
@@ -1342,7 +1349,7 @@ func (c *SetBindGroupCommand) Execute(ctx *gl.Context) {
 				st.tex[glBinding] = texID + 1
 			}
 			activeTexture(ctx, glBinding)
-			ctx.BindTexture(gl.TEXTURE_2D, texID)
+			ctx.BindTexture(c.textureTarget(entry.Binding), texID)
 
 		case gputypes.SamplerBinding:
 			// Sampler handle is the GL sampler object ID (from NativeHandle()).
@@ -1350,26 +1357,18 @@ func (c *SetBindGroupCommand) Execute(ctx *gl.Context) {
 			if samplerID == 0 {
 				continue
 			}
-			// Determine the correct texture unit for this sampler.
-			// Naga GLSL generates combined sampler2D on the texture's binding,
-			// so the sampler must be bound to the texture's unit — NOT the
-			// sampler's own WGSL binding. SamplerBindMap provides this mapping.
+			// Naga GLSL generates a combined sampler2D on the texture's binding, so the sampler
+			// is bound to the unit of every texture it samples, not its own WGSL binding.
 			// Matches Rust wgpu-hal GLES SamplerBindMap (command.rs:247).
-			bindUnit := c.resolveSamplerUnit(glBinding)
-			if hal.Logger().Enabled(context.Background(), slog.LevelDebug) {
-				hal.Logger().Debug("gles: binding sampler",
-					"samplerBinding", glBinding,
-					"textureUnit", bindUnit,
-					"samplerID", samplerID,
-				)
+			if c.samplerBindMap == nil {
+				bindSampler(ctx, glBinding, samplerID)
+				continue
 			}
-			if bindUnit < uint32(len(st.samp)) {
-				if st.samp[bindUnit] == samplerID+1 {
-					continue
+			for unit, sb := range c.samplerBindMap {
+				if sb == int8(glBinding) {
+					bindSampler(ctx, uint32(unit), samplerID)
 				}
-				st.samp[bindUnit] = samplerID + 1
 			}
-			ctx.BindSampler(bindUnit, samplerID)
 		}
 	}
 }
@@ -1386,17 +1385,15 @@ func (c *SetBindGroupCommand) lookupSlot(binding uint32) uint32 {
 	return 0xFF
 }
 
-// resolveSamplerUnit finds the texture unit for a sampler via SamplerBindMap.
-func (c *SetBindGroupCommand) resolveSamplerUnit(glBinding uint32) uint32 {
-	if c.samplerBindMap == nil {
-		return glBinding
-	}
-	for texUnit := range c.samplerBindMap {
-		if c.samplerBindMap[texUnit] == int8(glBinding) {
-			return uint32(texUnit)
+// bindSampler binds a sampler object (0: none) to a texture unit.
+func bindSampler(ctx *gl.Context, unit, samplerID uint32) {
+	if unit < uint32(len(st.samp)) {
+		if st.samp[unit] == samplerID+1 {
+			return
 		}
+		st.samp[unit] = samplerID + 1
 	}
-	return glBinding
+	ctx.BindSampler(unit, samplerID)
 }
 
 // resolveBufferTarget determines the GL buffer target (UNIFORM_BUFFER or SHADER_STORAGE_BUFFER)
@@ -1424,6 +1421,32 @@ func (c *SetBindGroupCommand) resolveBufferTarget(binding uint32, dynamicIdx *in
 		break
 	}
 	return target, dynOffset
+}
+
+// textureTarget returns the GL target a texture binding is bound to: the one
+// the texture was created with, which its layout entry's view dimension
+// names (binding an array texture to GL_TEXTURE_2D fails, and the shader then
+// samples black).
+func (c *SetBindGroupCommand) textureTarget(binding uint32) uint32 {
+	if c.group.layout != nil {
+		for _, le := range c.group.layout.entries {
+			if le.Binding != binding || le.Texture == nil {
+				continue
+			}
+			if le.Texture.Multisampled {
+				return gl.TEXTURE_2D_MULTISAMPLE
+			}
+			switch le.Texture.ViewDimension {
+			case gputypes.TextureViewDimension2DArray:
+				return gl.TEXTURE_2D_ARRAY
+			case gputypes.TextureViewDimensionCube:
+				return gl.TEXTURE_CUBE_MAP
+			case gputypes.TextureViewDimension3D:
+				return gl.TEXTURE_3D
+			}
+		}
+	}
+	return gl.TEXTURE_2D
 }
 
 // SetVertexBufferCommand binds a vertex buffer and configures vertex attributes.
@@ -1491,7 +1514,11 @@ func (c *SetVertexBufferCommand) point(ctx *gl.Context) {
 		size, typ, normalized := vertexFormatToGL(attr.Format)
 		attrOffset := uintptr(c.offset) + uintptr(attr.Offset)
 		ctx.EnableVertexAttribArray(loc)
-		ctx.VertexAttribPointer(loc, size, typ, normalized, stride, attrOffset)
+		if typ != gl.FLOAT && !normalized { // uvec/ivec in the shader
+			ctx.VertexAttribIPointer(loc, size, typ, stride, attrOffset)
+		} else {
+			ctx.VertexAttribPointer(loc, size, typ, normalized, stride, attrOffset)
+		}
 		// Set the instance divisor. Per-vertex attributes get divisor=0 (reset),
 		// per-instance attributes get divisor=1. Without this, instanced rendering
 		// reads the same instance data for all instances.
@@ -1609,7 +1636,14 @@ type DrawIndexedCommand struct {
 }
 
 func (c *DrawIndexedCommand) Execute(ctx *gl.Context) {
-	repoint(ctx)
+	// The vertices the cached attribute pointers lag behind (see SetVertexBufferCommand) go into
+	// the base vertex when the driver takes one, else the attributes are pointed again.
+	base := c.baseVertex
+	if ctx.HasBaseVertex() {
+		base += st.vbBase
+	} else {
+		repoint(ctx)
+	}
 	indexType := uint32(gl.UNSIGNED_SHORT)
 	indexSize := uintptr(2)
 	if c.indexFormat == gputypes.IndexFormatUint32 {
@@ -1620,9 +1654,14 @@ func (c *DrawIndexedCommand) Execute(ctx *gl.Context) {
 	offset := uintptr(c.firstIndex) * indexSize
 	mode := primitiveTopologyToGL(c.topology)
 
-	if c.instanceCount <= 1 {
+	switch {
+	case base != 0 && c.instanceCount <= 1:
+		ctx.DrawElementsBaseVertex(mode, int32(c.indexCount), indexType, offset, base)
+	case base != 0:
+		ctx.DrawElementsInstancedBaseVertex(mode, int32(c.indexCount), indexType, offset, int32(c.instanceCount), base)
+	case c.instanceCount <= 1:
 		ctx.DrawElements(mode, int32(c.indexCount), indexType, offset)
-	} else {
+	default:
 		ctx.DrawElementsInstanced(mode, int32(c.indexCount), indexType, offset, int32(c.instanceCount))
 	}
 }
@@ -1637,7 +1676,7 @@ type CopyBufferCommand struct {
 func (c *CopyBufferCommand) Execute(ctx *gl.Context) {
 	ctx.BindBuffer(gl.COPY_READ_BUFFER, c.srcID)
 	ctx.BindBuffer(gl.COPY_WRITE_BUFFER, c.dstID)
-	// glCopyBufferSubData would go here
+	ctx.CopyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, int(c.srcOffset), int(c.dstOffset), int(c.size))
 	ctx.BindBuffer(gl.COPY_READ_BUFFER, 0)
 	ctx.BindBuffer(gl.COPY_WRITE_BUFFER, 0)
 }
@@ -1757,43 +1796,20 @@ func (c *CopyTextureToBufferCommand) Execute(ctx *gl.Context) {
 type CopyBufferToTextureCommand struct {
 	srcBuffer *Buffer
 	dstTex    *Texture
-	origin    [3]uint32 // x, y, z
-	copySize  [3]uint32 // width, height, depthOrArrayLayers
-	bufOffset uint64
+	mip       uint32
+	origin    hal.Origin3D
+	copySize  hal.Extent3D
+	layout    hal.ImageDataLayout
 }
 
 func (c *CopyBufferToTextureCommand) Execute(ctx *gl.Context) {
 	st.forgetTextures()
-	width := int32(c.copySize[0])
-	height := int32(c.copySize[1])
-	if width == 0 || height == 0 {
-		return
-	}
-
-	_, format, dataType := textureFormatToGL(c.dstTex.format)
-
-	// Bind source buffer as pixel unpack buffer (PBO).
+	// Bind source buffer as pixel unpack buffer (PBO): the pixels pointer is
+	// then a byte offset into it.
 	ctx.BindBuffer(gl.PIXEL_UNPACK_BUFFER, c.srcBuffer.id)
-
-	// Bind destination texture.
-	ctx.BindTexture(c.dstTex.target, c.dstTex.id)
-
-	// Set pixel alignment to 1 for formats whose rows may not be 4-byte aligned.
-	ctx.PixelStorei(gl.UNPACK_ALIGNMENT, 1)
-	ctx.PixelStorei(gl.UNPACK_ROW_LENGTH, 0) // use default (tightly packed)
-
-	// Upload from PBO. When a PBO is bound, the pixels pointer is interpreted
-	// as a byte offset into the bound buffer.
-	offset := unsafe.Pointer(uintptr(c.bufOffset))
-	ctx.TexSubImage2D(c.dstTex.target, 0,
-		int32(c.origin[0]), int32(c.origin[1]),
-		width, height,
-		format, dataType, offset)
-
-	// Restore defaults.
-	ctx.PixelStorei(gl.UNPACK_ALIGNMENT, 4)
+	uploadTexture(ctx, c.dstTex, c.mip, c.origin, c.copySize, c.layout.BytesPerRow, c.layout.RowsPerImage,
+		unsafe.Pointer(uintptr(c.layout.Offset))) //nolint:govet // an offset into the PBO, not a Go pointer
 	ctx.BindBuffer(gl.PIXEL_UNPACK_BUFFER, 0)
-	ctx.BindTexture(c.dstTex.target, 0)
 	untrackTexture()
 }
 

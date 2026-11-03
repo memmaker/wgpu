@@ -41,10 +41,14 @@ var (
 	cifVoid4Buffer   types.CallInterface // void fn(uint32, uintptr, void*, uint32)
 	cifVoid4SubBuf   types.CallInterface // void fn(uint32, uintptr, uintptr, void*)
 	cifVoid6Attrib   types.CallInterface // void fn(uint32, int32, uint32, uint8, int32, uintptr)
+	cifVoid5AttribI  types.CallInterface // void fn(uint32, int32, uint32, int32, uintptr)
 	cifVoid5FBO      types.CallInterface // void fn(uint32, uint32, uint32, uint32, int32)
 	cifVoid9TexImg   types.CallInterface // void fn(uint32, int32, int32, int32, int32, int32, uint32, uint32, void*)
+	cifVoid10TexImg  types.CallInterface // void fn(uint32, int32, int32, int32, int32, int32, int32, uint32, uint32, void*)
+	cifVoid11TexImg  types.CallInterface // void fn(uint32, int32, int32*6, uint32, uint32, void*)
 	cifVoid4Draw     types.CallInterface // void fn(uint32, int32, int32, int32)
 	cifVoid5DrawElem types.CallInterface // void fn(uint32, int32, uint32, void*, int32)
+	cifVoid6DrawElem types.CallInterface // void fn(uint32, int32, uint32, void*, int32, int32)
 	cifPtr1          types.CallInterface // void* fn(uint32)
 	cifPtr2UU        types.CallInterface // void* fn(uint32, uint32)
 	cifVoid7ReadPx   types.CallInterface // void fn(int32, int32, int32, int32, uint32, uint32, void*)
@@ -266,6 +270,20 @@ func initCommonCallInterfaces() error {
 		return err
 	}
 
+	// void fn(uint32, int32, uint32, int32, uintptr) - VertexAttribIPointer
+	err = ffi.PrepareCallInterface(&cifVoid5AttribI, types.DefaultCall,
+		types.VoidTypeDescriptor,
+		[]*types.TypeDescriptor{
+			types.UInt32TypeDescriptor,  // index
+			types.SInt32TypeDescriptor,  // size
+			types.UInt32TypeDescriptor,  // type
+			types.SInt32TypeDescriptor,  // stride
+			types.PointerTypeDescriptor, // offset
+		})
+	if err != nil {
+		return err
+	}
+
 	// void fn(uint32, int32, uint32, uint8, int32, uintptr) - VertexAttribPointer
 	err = ffi.PrepareCallInterface(&cifVoid6Attrib, types.DefaultCall,
 		types.VoidTypeDescriptor,
@@ -276,6 +294,45 @@ func initCommonCallInterfaces() error {
 			types.UInt8TypeDescriptor,   // normalized (bool as uint8)
 			types.SInt32TypeDescriptor,  // stride
 			types.PointerTypeDescriptor, // offset
+		})
+	if err != nil {
+		return err
+	}
+
+	// void fn(uint32, int32, int32, int32, int32, int32, int32, uint32, uint32, void*) - TexImage3D
+	err = ffi.PrepareCallInterface(&cifVoid10TexImg, types.DefaultCall,
+		types.VoidTypeDescriptor,
+		[]*types.TypeDescriptor{
+			types.UInt32TypeDescriptor,
+			types.SInt32TypeDescriptor,
+			types.SInt32TypeDescriptor,
+			types.SInt32TypeDescriptor,
+			types.SInt32TypeDescriptor,
+			types.SInt32TypeDescriptor,
+			types.SInt32TypeDescriptor,
+			types.UInt32TypeDescriptor,
+			types.UInt32TypeDescriptor,
+			types.PointerTypeDescriptor,
+		})
+	if err != nil {
+		return err
+	}
+
+	// void fn(uint32, int32, int32, int32, int32, int32, int32, int32, uint32, uint32, void*) - TexSubImage3D
+	err = ffi.PrepareCallInterface(&cifVoid11TexImg, types.DefaultCall,
+		types.VoidTypeDescriptor,
+		[]*types.TypeDescriptor{
+			types.UInt32TypeDescriptor,
+			types.SInt32TypeDescriptor,
+			types.SInt32TypeDescriptor,
+			types.SInt32TypeDescriptor,
+			types.SInt32TypeDescriptor,
+			types.SInt32TypeDescriptor,
+			types.SInt32TypeDescriptor,
+			types.SInt32TypeDescriptor,
+			types.UInt32TypeDescriptor,
+			types.UInt32TypeDescriptor,
+			types.PointerTypeDescriptor,
 		})
 	if err != nil {
 		return err
@@ -334,6 +391,21 @@ func initCommonCallInterfaces() error {
 			types.SInt32TypeDescriptor,
 			types.UInt32TypeDescriptor,
 			types.PointerTypeDescriptor,
+			types.SInt32TypeDescriptor,
+		})
+	if err != nil {
+		return err
+	}
+
+	// void fn(uint32, int32, uint32, void*, int32, int32) - DrawElementsInstancedBaseVertex
+	err = ffi.PrepareCallInterface(&cifVoid6DrawElem, types.DefaultCall,
+		types.VoidTypeDescriptor,
+		[]*types.TypeDescriptor{
+			types.UInt32TypeDescriptor,
+			types.SInt32TypeDescriptor,
+			types.UInt32TypeDescriptor,
+			types.PointerTypeDescriptor,
+			types.SInt32TypeDescriptor,
 			types.SInt32TypeDescriptor,
 		})
 	if err != nil {
@@ -476,6 +548,7 @@ type Context struct {
 	glEnableVertexAttribArray  unsafe.Pointer
 	glDisableVertexAttribArray unsafe.Pointer
 	glVertexAttribPointer      unsafe.Pointer
+	glVertexAttribIPointer     unsafe.Pointer
 
 	// Textures (GL 1.1+)
 	glGenTextures    unsafe.Pointer
@@ -484,6 +557,8 @@ type Context struct {
 	glActiveTexture  unsafe.Pointer
 	glTexImage2D     unsafe.Pointer
 	glTexSubImage2D  unsafe.Pointer
+	glTexImage3D     unsafe.Pointer
+	glTexSubImage3D  unsafe.Pointer
 	glTexParameteri  unsafe.Pointer
 	glGenerateMipmap unsafe.Pointer
 
@@ -543,9 +618,11 @@ type Context struct {
 	glUniformBlockBinding  unsafe.Pointer
 
 	// Instancing (GL 3.1+)
-	glDrawArraysInstanced   unsafe.Pointer
-	glDrawElementsInstanced unsafe.Pointer
-	glVertexAttribDivisor   unsafe.Pointer
+	glDrawArraysInstanced             unsafe.Pointer
+	glDrawElementsInstanced           unsafe.Pointer
+	glDrawElementsBaseVertex          unsafe.Pointer
+	glDrawElementsInstancedBaseVertex unsafe.Pointer
+	glVertexAttribDivisor             unsafe.Pointer
 
 	// Compute shaders (GL 4.3+ / ES 3.1+)
 	glDispatchCompute         unsafe.Pointer
@@ -675,6 +752,7 @@ func (c *Context) Load(getProcAddr ProcAddressFunc, isGLES ...bool) error {
 	c.glEnableVertexAttribArray = getProcAddr("glEnableVertexAttribArray")
 	c.glDisableVertexAttribArray = getProcAddr("glDisableVertexAttribArray")
 	c.glVertexAttribPointer = getProcAddr("glVertexAttribPointer")
+	c.glVertexAttribIPointer = getProcAddr("glVertexAttribIPointer")
 
 	// Textures
 	c.glGenTextures = getProcAddr("glGenTextures")
@@ -683,6 +761,8 @@ func (c *Context) Load(getProcAddr ProcAddressFunc, isGLES ...bool) error {
 	c.glActiveTexture = getProcAddr("glActiveTexture")
 	c.glTexImage2D = getProcAddr("glTexImage2D")
 	c.glTexSubImage2D = getProcAddr("glTexSubImage2D")
+	c.glTexImage3D = getProcAddr("glTexImage3D")
+	c.glTexSubImage3D = getProcAddr("glTexSubImage3D")
 	c.glTexParameteri = getProcAddr("glTexParameteri")
 	c.glGenerateMipmap = getProcAddr("glGenerateMipmap")
 
@@ -748,6 +828,8 @@ func (c *Context) Load(getProcAddr ProcAddressFunc, isGLES ...bool) error {
 	// Instancing
 	c.glDrawArraysInstanced = getProcAddr("glDrawArraysInstanced")
 	c.glDrawElementsInstanced = getProcAddr("glDrawElementsInstanced")
+	c.glDrawElementsBaseVertex = getProcAddr("glDrawElementsBaseVertex")
+	c.glDrawElementsInstancedBaseVertex = getProcAddr("glDrawElementsInstancedBaseVertex")
 	c.glVertexAttribDivisor = getProcAddr("glVertexAttribDivisor")
 
 	// Compute shaders (optional - may be nil on older GL versions)
@@ -1222,6 +1304,19 @@ func (c *Context) VertexAttribPointer(index uint32, size int32, typ uint32, norm
 	_, _ = ffi.CallFunction(&cifVoid6Attrib, c.glVertexAttribPointer, nil, args[:])
 }
 
+// VertexAttribIPointer points an integer attribute (uvec/ivec in the shader)
+// at a buffer; VertexAttribPointer would convert the values to floats.
+func (c *Context) VertexAttribIPointer(index uint32, size int32, typ uint32, stride int32, offset uintptr) {
+	args := [5]unsafe.Pointer{
+		unsafe.Pointer(&index),
+		unsafe.Pointer(&size),
+		unsafe.Pointer(&typ),
+		unsafe.Pointer(&stride),
+		unsafe.Pointer(&offset),
+	}
+	_, _ = ffi.CallFunction(&cifVoid5AttribI, c.glVertexAttribIPointer, nil, args[:])
+}
+
 // VertexAttribDivisor sets the instance divisor for a vertex attribute.
 // divisor=0 means per-vertex, divisor=1 means per-instance.
 // Matches Rust wgpu-hal/src/gles/queue.rs vertex_attrib_divisor call.
@@ -1310,6 +1405,41 @@ func (c *Context) TexSubImage2D(target uint32, level int32, xoffset, yoffset, wi
 		unsafe.Pointer(&pixelsPtr),
 	}
 	_, _ = ffi.CallFunction(&cifVoid9TexImg, c.glTexSubImage2D, nil, args[:])
+}
+
+// TexImage3D allocates (and with pixels fills) one level of an array or 3D texture.
+func (c *Context) TexImage3D(target uint32, level int32, internalformat int32, width, height, depth int32, border int32, format, typ uint32, pixels unsafe.Pointer) {
+	args := [10]unsafe.Pointer{
+		unsafe.Pointer(&target),
+		unsafe.Pointer(&level),
+		unsafe.Pointer(&internalformat),
+		unsafe.Pointer(&width),
+		unsafe.Pointer(&height),
+		unsafe.Pointer(&depth),
+		unsafe.Pointer(&border),
+		unsafe.Pointer(&format),
+		unsafe.Pointer(&typ),
+		unsafe.Pointer(&pixels),
+	}
+	_, _ = ffi.CallFunction(&cifVoid10TexImg, c.glTexImage3D, nil, args[:])
+}
+
+// TexSubImage3D writes a box of one level of an array or 3D texture.
+func (c *Context) TexSubImage3D(target uint32, level int32, xoffset, yoffset, zoffset, width, height, depth int32, format, typ uint32, pixels unsafe.Pointer) {
+	args := [11]unsafe.Pointer{
+		unsafe.Pointer(&target),
+		unsafe.Pointer(&level),
+		unsafe.Pointer(&xoffset),
+		unsafe.Pointer(&yoffset),
+		unsafe.Pointer(&zoffset),
+		unsafe.Pointer(&width),
+		unsafe.Pointer(&height),
+		unsafe.Pointer(&depth),
+		unsafe.Pointer(&format),
+		unsafe.Pointer(&typ),
+		unsafe.Pointer(&pixels),
+	}
+	_, _ = ffi.CallFunction(&cifVoid11TexImg, c.glTexSubImage3D, nil, args[:])
 }
 
 func (c *Context) GenerateMipmap(target uint32) {
@@ -1818,6 +1948,38 @@ func (c *Context) DrawElementsInstanced(mode uint32, count int32, typ uint32, in
 		unsafe.Pointer(&instanceCount),
 	}
 	_, _ = ffi.CallFunction(&cifVoid5DrawElem, c.glDrawElementsInstanced, nil, args[:])
+}
+
+// HasBaseVertex reports whether DrawElementsBaseVertex can be called
+// (OpenGL 3.2+, OpenGL ES 3.2+).
+func (c *Context) HasBaseVertex() bool {
+	return c.glDrawElementsBaseVertex != nil && c.glDrawElementsInstancedBaseVertex != nil
+}
+
+// DrawElementsBaseVertex draws indexed primitives, adding baseVertex to every index.
+func (c *Context) DrawElementsBaseVertex(mode uint32, count int32, typ uint32, indices uintptr, baseVertex int32) {
+	args := [5]unsafe.Pointer{
+		unsafe.Pointer(&mode),
+		unsafe.Pointer(&count),
+		unsafe.Pointer(&typ),
+		unsafe.Pointer(&indices),
+		unsafe.Pointer(&baseVertex),
+	}
+	_, _ = ffi.CallFunction(&cifVoid5DrawElem, c.glDrawElementsBaseVertex, nil, args[:])
+}
+
+// DrawElementsInstancedBaseVertex draws instanced indexed primitives, adding
+// baseVertex to every index.
+func (c *Context) DrawElementsInstancedBaseVertex(mode uint32, count int32, typ uint32, indices uintptr, instanceCount, baseVertex int32) {
+	args := [6]unsafe.Pointer{
+		unsafe.Pointer(&mode),
+		unsafe.Pointer(&count),
+		unsafe.Pointer(&typ),
+		unsafe.Pointer(&indices),
+		unsafe.Pointer(&instanceCount),
+		unsafe.Pointer(&baseVertex),
+	}
+	_, _ = ffi.CallFunction(&cifVoid6DrawElem, c.glDrawElementsInstancedBaseVertex, nil, args[:])
 }
 
 // --- Compute Shaders ---

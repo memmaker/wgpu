@@ -7,6 +7,7 @@ package vulkan
 
 import (
 	"fmt"
+	"sync"
 
 	"github.com/gogpu/wgpu/hal"
 	"github.com/gogpu/wgpu/hal/vulkan/vk"
@@ -22,6 +23,14 @@ import (
 // Fences are recycled into a free list after GPU completion to avoid repeated
 // vkCreateFence/vkDestroyFence calls.
 type fencePool struct {
+	// mu guards the pool: submits, PollCompleted and waits (WriteTexture,
+	// WriteBuffer) come from different goroutines.
+	mu sync.Mutex
+
+	// waiting counts the goroutines blocked on each fence outside mu;
+	// maintain leaves such a fence active (unreset) until they return.
+	waiting map[vk.Fence]int
+
 	// active contains submitted fences awaiting GPU completion,
 	// ordered by ascending value.
 	active []fenceEntry
@@ -47,10 +56,30 @@ type fenceEntry struct {
 // This should be called periodically (e.g., at the start of wait or signal)
 // to reclaim fences without blocking.
 func (p *fencePool) maintain(cmds *vk.Commands, device vk.Device) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.maintainLocked(cmds, device)
+}
+
+// completed returns lastCompleted.
+func (p *fencePool) completed() uint64 {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.lastCompleted
+}
+
+func (p *fencePool) maintainLocked(cmds *vk.Commands, device vk.Device) {
 	n := 0
 	for _, entry := range p.active {
 		status := cmds.GetFenceStatus(device, entry.fence)
-		if status == vk.Success {
+		if status == vk.Success && p.waiting[entry.fence] > 0 {
+			// Signaled, but a waiter still holds it: count it done, recycle later.
+			if entry.value > p.lastCompleted {
+				p.lastCompleted = entry.value
+			}
+			p.active[n] = entry
+			n++
+		} else if status == vk.Success {
 			// Fence is signaled: reset and recycle.
 			_ = cmds.ResetFences(device, 1, &entry.fence)
 			p.free = append(p.free, entry.fence)
@@ -83,9 +112,11 @@ func (p *fencePool) maintain(cmds *vk.Commands, device vk.Device) {
 // The caller must pass the returned fence to vkQueueSubmit. After the GPU
 // signals it, maintain() or wait() will recycle it.
 func (p *fencePool) signal(cmds *vk.Commands, device vk.Device, value uint64) (vk.Fence, error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
 	// Recycle signaled fences before allocating. This keeps the free list
 	// populated and prevents unbounded vkCreateFence calls.
-	p.maintain(cmds, device)
+	p.maintainLocked(cmds, device)
 
 	var fence vk.Fence
 
@@ -114,6 +145,13 @@ func (p *fencePool) signal(cmds *vk.Commands, device vk.Device, value uint64) (v
 //
 // timeoutNs is the timeout in nanoseconds for vkWaitForFences.
 func (p *fencePool) wait(cmds *vk.Commands, device vk.Device, value uint64, timeoutNs uint64) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.waitLocked(cmds, device, value, timeoutNs)
+}
+
+// waitLocked is wait with mu held; it releases mu while it blocks.
+func (p *fencePool) waitLocked(cmds *vk.Commands, device vk.Device, value uint64, timeoutNs uint64) error {
 	// Fast path: already completed.
 	if value <= p.lastCompleted {
 		return nil
@@ -125,25 +163,18 @@ func (p *fencePool) wait(cmds *vk.Commands, device vk.Device, value uint64, time
 	}
 
 	// Collect any newly completed fences without blocking.
-	p.maintain(cmds, device)
+	p.maintainLocked(cmds, device)
 	if value <= p.lastCompleted {
 		return nil
 	}
 
-	// Find the fence for the requested value in the active list.
+	// Find the fence for the requested value in the active list, or the one
+	// of the smallest value above it (multiple submissions sharing an epoch).
 	var targetFence vk.Fence
-	targetIdx := -1
-	for i, entry := range p.active {
-		if entry.value == value {
-			targetFence = entry.fence
-			targetIdx = i
-			break
-		}
-		// If the exact value is not found, wait for the smallest value >= requested.
-		// This handles the case where multiple submissions share the same fence epoch.
-		if entry.value > value && (targetFence == 0 || entry.value < p.active[targetIdx].value) {
-			targetFence = entry.fence
-			targetIdx = i
+	var targetValue uint64
+	for _, entry := range p.active {
+		if entry.value >= value && (targetFence == 0 || entry.value < targetValue) {
+			targetFence, targetValue = entry.fence, entry.value
 		}
 	}
 
@@ -153,23 +184,25 @@ func (p *fencePool) wait(cmds *vk.Commands, device vk.Device, value uint64, time
 		return nil
 	}
 
+	// Block without the lock, so submits and polls go on meanwhile; the
+	// waiting count keeps maintain from resetting the fence under us.
+	if p.waiting == nil {
+		p.waiting = map[vk.Fence]int{}
+	}
+	p.waiting[targetFence]++
+	p.mu.Unlock()
 	result := cmds.WaitForFences(device, 1, &targetFence, vk.Bool32(vk.True), timeoutNs)
+	p.mu.Lock()
+	if p.waiting[targetFence]--; p.waiting[targetFence] == 0 {
+		delete(p.waiting, targetFence)
+	}
 	switch result {
 	case vk.Success:
-		// Reset and recycle the fence.
-		_ = cmds.ResetFences(device, 1, &targetFence)
-		completedValue := p.active[targetIdx].value
-		if completedValue > p.lastCompleted {
-			p.lastCompleted = completedValue
+		if targetValue > p.lastCompleted {
+			p.lastCompleted = targetValue
 		}
-
-		// Remove from active list (swap-remove for O(1)).
-		last := len(p.active) - 1
-		p.active[targetIdx] = p.active[last]
-		p.active = p.active[:last]
-
-		// Also collect any other fences that completed while we waited.
-		p.maintain(cmds, device)
+		// Recycle it and any other fences that completed while we waited.
+		p.maintainLocked(cmds, device)
 		return nil
 	case vk.Timeout:
 		return fmt.Errorf("vulkan: fencePool: wait timed out (value=%d)", value)
@@ -183,6 +216,8 @@ func (p *fencePool) wait(cmds *vk.Commands, device vk.Device, value uint64, time
 // waitForLatest blocks until the GPU completes the highest active submission.
 // Returns immediately if no submissions are active.
 func (p *fencePool) waitForLatest(cmds *vk.Commands, device vk.Device, timeoutNs uint64) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
 	if len(p.active) == 0 {
 		return nil
 	}
@@ -195,12 +230,14 @@ func (p *fencePool) waitForLatest(cmds *vk.Commands, device vk.Device, timeoutNs
 		}
 	}
 
-	return p.wait(cmds, device, maxValue, timeoutNs)
+	return p.waitLocked(cmds, device, maxValue, timeoutNs)
 }
 
 // destroy releases all fences (both active and free) via vkDestroyFence.
 // Must be called only after the GPU is idle (e.g., after vkDeviceWaitIdle).
 func (p *fencePool) destroy(cmds *vk.Commands, device vk.Device) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
 	for _, entry := range p.active {
 		cmds.DestroyFence(device, entry.fence, nil)
 	}

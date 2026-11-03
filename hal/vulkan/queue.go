@@ -397,8 +397,9 @@ func (q *Queue) PollCompleted() uint64 {
 	// Binary path: poll fences in the pool.
 	pool := q.device.timelineFence.pool
 	pool.maintain(q.device.cmds, q.device.handle)
-	q.device.timelineFence.lastCompleted = pool.lastCompleted
-	return pool.lastCompleted
+	done := pool.completed()
+	q.device.timelineFence.lastCompleted = done
+	return done
 }
 
 // SubmitForPresent submits command buffers with swapchain synchronization.
@@ -579,6 +580,16 @@ func (q *Queue) WriteBuffer(buffer hal.Buffer, offset uint64, data []byte) error
 	// Wait for the last queue submission to complete before CPU writes.
 	// This prevents race conditions where GPU reads stale/partial data.
 	q.waitForGPU()
+	return q.WriteStagingBuffer(vkBuffer, offset, data)
+}
+
+// WriteStagingBuffer writes a mapped buffer without waiting for submitted
+// work (hal.StagingWriter): the caller knows the GPU is not using it.
+func (q *Queue) WriteStagingBuffer(buffer hal.Buffer, offset uint64, data []byte) error {
+	vkBuffer, ok := buffer.(*Buffer)
+	if !ok || vkBuffer.memory == nil {
+		return fmt.Errorf("vulkan: WriteBuffer: invalid buffer")
+	}
 
 	// Buffer must be mapped (host-visible) for direct CPU writes.
 	// Device-local buffers require staging at the public API level.

@@ -345,6 +345,14 @@ type Queue interface {
 	SetSwapchainSuppressed(suppressed bool)
 }
 
+// StagingWriter is implemented by a Queue that can write a host-visible
+// buffer without waiting for submitted work: the caller knows the GPU is
+// not using that range (a staging belt chunk whose submissions completed,
+// or a fresh one). Queue.WriteBuffer may wait for the whole queue first.
+type StagingWriter interface {
+	WriteStagingBuffer(buffer Buffer, offset uint64, data []byte) error
+}
+
 // MaxStagingBufferSizer is an optional interface implemented by HAL devices
 // that can report the maximum safe staging buffer allocation size.
 //

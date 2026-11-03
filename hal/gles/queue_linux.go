@@ -12,10 +12,8 @@ import (
 	"log/slog"
 	"unsafe"
 
-	"github.com/gogpu/gputypes"
 	"github.com/gogpu/wgpu/hal"
 	"github.com/gogpu/wgpu/hal/gles/egl"
-	"github.com/gogpu/wgpu/hal/gles/gl"
 )
 
 // Queue implements hal.Queue for OpenGL on Linux.
@@ -124,28 +122,7 @@ func (q *Queue) WriteTexture(dst *hal.ImageCopyTexture, data []byte, layout *hal
 	glCtx := q.ctx.Lock()
 	defer q.ctx.Unlock()
 
-	_, format, dataType := textureFormatToGL(tex.format)
-
-	glCtx.BindTexture(tex.target, tex.id)
-
-	if tex.target == gl.TEXTURE_2D {
-		// Set alignment to 1 for single-channel formats (R8) whose row stride
-		// may not be a multiple of the default 4-byte GL_UNPACK_ALIGNMENT.
-		if tex.format == gputypes.TextureFormatR8Unorm {
-			glCtx.PixelStorei(gl.UNPACK_ALIGNMENT, 1)
-		}
-		// Use TexSubImage2D to update existing texture data (Rust wgpu-hal pattern).
-		// TexImage2D reallocates storage on every call; TexSubImage2D updates in-place.
-		glCtx.TexSubImage2D(tex.target, int32(dst.MipLevel),
-			0, 0, int32(size.Width), int32(size.Height), format, dataType,
-			unsafe.Pointer(&data[0]))
-		// Restore default alignment after upload.
-		if tex.format == gputypes.TextureFormatR8Unorm {
-			glCtx.PixelStorei(gl.UNPACK_ALIGNMENT, 4)
-		}
-	}
-
-	glCtx.BindTexture(tex.target, 0)
+	writeTexture(glCtx, dst, data, layout, size)
 
 	hal.Logger().Debug("gles: texture written",
 		"format", tex.format,

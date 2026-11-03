@@ -12,9 +12,7 @@ import (
 	"log/slog"
 	"unsafe"
 
-	"github.com/gogpu/gputypes"
 	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/gles/gl"
 	"github.com/gogpu/wgpu/hal/gles/wgl"
 )
 
@@ -119,23 +117,7 @@ func (q *Queue) WriteTexture(dst *hal.ImageCopyTexture, data []byte, layout *hal
 	glCtx := q.ctx.Lock()
 	defer q.ctx.Unlock()
 
-	_, format, dataType := textureFormatToGL(tex.format)
-
-	glCtx.BindTexture(tex.target, tex.id)
-
-	if tex.target == gl.TEXTURE_2D {
-		if tex.format == gputypes.TextureFormatR8Unorm {
-			glCtx.PixelStorei(gl.UNPACK_ALIGNMENT, 1)
-		}
-		glCtx.TexSubImage2D(tex.target, int32(dst.MipLevel),
-			0, 0, int32(size.Width), int32(size.Height), format, dataType,
-			unsafe.Pointer(&data[0]))
-		if tex.format == gputypes.TextureFormatR8Unorm {
-			glCtx.PixelStorei(gl.UNPACK_ALIGNMENT, 4)
-		}
-	}
-
-	glCtx.BindTexture(tex.target, 0)
+	writeTexture(glCtx, dst, data, layout, size)
 
 	hal.Logger().Debug("gles: texture written",
 		"format", tex.format,

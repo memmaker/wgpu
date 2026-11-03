@@ -7,6 +7,7 @@ package vulkan
 
 import (
 	"fmt"
+	"os"
 	"unsafe"
 
 	"github.com/go-webgpu/goffi/ffi"
@@ -106,6 +107,9 @@ func (a *Adapter) open(requestedQueueFamily *uint32) (hal.OpenDevice, error) {
 		}
 		a.instance.cmds.GetPhysicalDeviceFeatures2(a.physicalDevice, &features2)
 		hasTimelineSemaphore = vulkan12Features.TimelineSemaphore != 0
+	}
+	if os.Getenv("GOGPU_VK_NO_TIMELINE") != "" {
+		hasTimelineSemaphore = false
 	}
 
 	// Device create info

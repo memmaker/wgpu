@@ -112,7 +112,7 @@ func (f *deviceFence) waitForValue(cmds *vk.Commands, device vk.Device, value ui
 		if err := f.pool.wait(cmds, device, value, timeoutNs); err != nil {
 			return err
 		}
-		f.lastCompleted = f.pool.lastCompleted
+		f.lastCompleted = f.pool.completed()
 		return nil
 	}
 
@@ -158,7 +158,7 @@ func (f *deviceFence) waitForLatest(cmds *vk.Commands, device vk.Device, timeout
 		if err := f.pool.waitForLatest(cmds, device, timeoutNs); err != nil {
 			return err
 		}
-		f.lastCompleted = f.pool.lastCompleted
+		f.lastCompleted = f.pool.completed()
 		return nil
 	}
 	return f.waitForValue(cmds, device, f.currentSignalValue(), timeoutNs)

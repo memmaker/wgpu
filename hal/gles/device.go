@@ -230,6 +230,9 @@ func (d *Device) CreateTexture(desc *TextureDescriptor) (hal.Texture, error) {
 				width, height, 0, format, dataType, nil)
 		}
 
+	case gl.TEXTURE_2D_ARRAY, gl.TEXTURE_3D:
+		allocLayered(glCtx, target, internalFormat, format, dataType, desc.Size, desc.MipLevelCount)
+
 	case gl.TEXTURE_CUBE_MAP:
 		for face := uint32(0); face < 6; face++ {
 			faceTarget := gl.TEXTURE_CUBE_MAP_POSITIVE_X + face
@@ -557,16 +560,18 @@ func (d *Device) CreateRenderPipeline(desc *RenderPipelineDescriptor) (hal.Rende
 	for i := range pipeline.samplerBindMap {
 		pipeline.samplerBindMap[i] = -1 // no sampler
 	}
-	for _, tm := range fragmentTranslationInfo.TextureMappings {
-		if tm.SamplerBinding == nil {
-			continue
-		}
-		texKey := glsl.BindingMapKey{Group: tm.TextureBinding.Group, Binding: tm.TextureBinding.Binding}
-		samplerKey := glsl.BindingMapKey{Group: tm.SamplerBinding.Group, Binding: tm.SamplerBinding.Binding}
-		texUnit, texOk := layout.bindingMap[texKey]
-		samplerUnit, samplerOk := layout.bindingMap[samplerKey]
-		if texOk && samplerOk && texUnit < maxTextureSlots {
-			pipeline.samplerBindMap[texUnit] = int8(samplerUnit)
+	for _, mappings := range []map[string]glsl.TextureMapping{vertexTranslationInfo.TextureMappings, fragmentTranslationInfo.TextureMappings} {
+		for _, tm := range mappings {
+			if tm.SamplerBinding == nil {
+				continue
+			}
+			texKey := glsl.BindingMapKey{Group: tm.TextureBinding.Group, Binding: tm.TextureBinding.Binding}
+			samplerKey := glsl.BindingMapKey{Group: tm.SamplerBinding.Group, Binding: tm.SamplerBinding.Binding}
+			texUnit, texOk := layout.bindingMap[texKey]
+			samplerUnit, samplerOk := layout.bindingMap[samplerKey]
+			if texOk && samplerOk && texUnit < maxTextureSlots {
+				pipeline.samplerBindMap[texUnit] = int8(samplerUnit)
+			}
 		}
 	}
 
@@ -901,6 +906,46 @@ func textureFormatToGL(format gputypes.TextureFormat) (internalFormat, dataForma
 		return gl.DEPTH_COMPONENT32, gl.DEPTH_COMPONENT, gl.FLOAT
 	case gputypes.TextureFormatDepth32FloatStencil8:
 		return gl.DEPTH32F_STENCIL8, gl.DEPTH_STENCIL, gl.FLOAT
+	case gputypes.TextureFormatR8Uint:
+		return gl.R8UI, gl.RED_INTEGER, gl.UNSIGNED_BYTE
+	case gputypes.TextureFormatR8Sint:
+		return gl.R8I, gl.RED_INTEGER, gl.BYTE
+	case gputypes.TextureFormatR16Uint:
+		return gl.R16UI, gl.RED_INTEGER, gl.UNSIGNED_SHORT
+	case gputypes.TextureFormatR16Sint:
+		return gl.R16I, gl.RED_INTEGER, gl.SHORT
+	case gputypes.TextureFormatR32Uint:
+		return gl.R32UI, gl.RED_INTEGER, gl.UNSIGNED_INT
+	case gputypes.TextureFormatR32Sint:
+		return gl.R32I, gl.RED_INTEGER, gl.INT
+	case gputypes.TextureFormatRG8Uint:
+		return gl.RG8UI, gl.RG_INTEGER, gl.UNSIGNED_BYTE
+	case gputypes.TextureFormatRG8Sint:
+		return gl.RG8I, gl.RG_INTEGER, gl.BYTE
+	case gputypes.TextureFormatRG16Uint:
+		return gl.RG16UI, gl.RG_INTEGER, gl.UNSIGNED_SHORT
+	case gputypes.TextureFormatRG16Sint:
+		return gl.RG16I, gl.RG_INTEGER, gl.SHORT
+	case gputypes.TextureFormatRG32Uint:
+		return gl.RG32UI, gl.RG_INTEGER, gl.UNSIGNED_INT
+	case gputypes.TextureFormatRG32Sint:
+		return gl.RG32I, gl.RG_INTEGER, gl.INT
+	case gputypes.TextureFormatRGBA8Uint:
+		return gl.RGBA8UI, gl.RGBA_INTEGER, gl.UNSIGNED_BYTE
+	case gputypes.TextureFormatRGBA8Sint:
+		return gl.RGBA8I, gl.RGBA_INTEGER, gl.BYTE
+	case gputypes.TextureFormatRGBA16Uint:
+		return gl.RGBA16UI, gl.RGBA_INTEGER, gl.UNSIGNED_SHORT
+	case gputypes.TextureFormatRGBA16Sint:
+		return gl.RGBA16I, gl.RGBA_INTEGER, gl.SHORT
+	case gputypes.TextureFormatRGBA32Uint:
+		return gl.RGBA32UI, gl.RGBA_INTEGER, gl.UNSIGNED_INT
+	case gputypes.TextureFormatRGBA32Sint:
+		return gl.RGBA32I, gl.RGBA_INTEGER, gl.INT
+	case gputypes.TextureFormatRG11B10Ufloat:
+		return gl.R11F_G11F_B10F, gl.RGB, gl.UNSIGNED_INT_10F_11F_11F_REV
+	case gputypes.TextureFormatRGB10A2Unorm:
+		return gl.RGB10_A2, gl.RGBA, gl.UNSIGNED_INT_2_10_10_10_REV
 	default:
 		// Default to RGBA8
 		return gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE
