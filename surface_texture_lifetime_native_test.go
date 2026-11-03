@@ -739,3 +739,48 @@ func TestSurfaceTextureDerivedWrappersInvalidateAfterDeviceRelease(t *testing.T)
 	}
 	surface.Release()
 }
+
+// An owned texture released while a queued write to it is pending stays
+// alive for that write: Submit sends the batch (WebGPU allows destroying a
+// texture after writeTexture), and destruction waits past that submission.
+func TestPendingWriteTextureSurvivesRelease(t *testing.T) {
+	surface, _, device, rawDevice := newAcquiredSurfaceForLifetimeTest(t)
+	defer device.Release()
+	defer surface.Release()
+
+	rawQueue := &mockBatchingQueue{}
+	pool := newEncoderPool(rawDevice)
+	device.cmdEncoderPool = pool
+	device.queue.hal = rawQueue
+	device.queue.pending = newPendingWrites(rawDevice, rawQueue, pool)
+
+	texture, err := device.CreateTexture(&TextureDescriptor{
+		Size:          Extent3D{Width: 1, Height: 1, DepthOrArrayLayers: 1},
+		MipLevelCount: 1, SampleCount: 1,
+		Dimension: gputypes.TextureDimension2D,
+		Format:    gputypes.TextureFormatRGBA8Unorm,
+		Usage:     gputypes.TextureUsageTextureBinding | gputypes.TextureUsageCopyDst,
+	})
+	if err != nil {
+		t.Fatalf("CreateTexture: %v", err)
+	}
+	if err := device.Queue().WriteTexture(
+		&ImageCopyTexture{Texture: texture},
+		[]byte{1, 2, 3, 4},
+		&ImageDataLayout{BytesPerRow: 4, RowsPerImage: 1},
+		&Extent3D{Width: 1, Height: 1, DepthOrArrayLayers: 1},
+	); err != nil {
+		t.Fatalf("WriteTexture: %v", err)
+	}
+	before := rawDevice.destroyedTextures
+	texture.Release()
+	if rawDevice.destroyedTextures != before {
+		t.Fatal("texture destroyed while a write to it was queued")
+	}
+	if _, err := device.Queue().Submit(); err != nil {
+		t.Fatalf("Submit after Release = %v, want the queued write sent", err)
+	}
+	if rawQueue.submitCalls != 1 {
+		t.Fatalf("HAL Submit calls = %d, want 1", rawQueue.submitCalls)
+	}
+}

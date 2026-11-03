@@ -86,6 +86,12 @@ func (t *Texture) Release() {
 	}
 
 	subIdx := t.device.lastSubmissionIndex()
+	if q := t.device.queue; q != nil && q.pending != nil && q.pending.writesTo(t.hal) {
+		// Queued writes still copy into the texture: they go out with the
+		// next submission, so it must outlive that one too (WebGPU lets a
+		// texture be destroyed after a writeTexture to it).
+		subIdx++
+	}
 	halTex := t.hal
 	dq.Defer(subIdx, "Texture", func() {
 		halDevice.DestroyTexture(halTex)

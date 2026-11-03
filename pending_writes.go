@@ -483,8 +483,13 @@ func (pw *pendingWrites) flush() (hal.CommandBuffer, hal.CommandEncoder, []hal.T
 	// between WriteTexture and Submit. Revalidate every contributing wrapper
 	// before any command buffer reaches HAL. The raw texture comparison also
 	// protects against a wrapper being rebound to a different resource.
+	// An owned texture released after its write is still alive: Release
+	// deferred its destruction past the submission this batch goes out with.
 	for raw, owners := range pw.dstTextures {
 		for _, owner := range owners {
+			if owner.surface == nil && owner.released && owner.hal == raw {
+				continue
+			}
 			if owner.resolveHAL() != raw {
 				pw.discardRecording()
 				return nil, nil, nil, nil, fmt.Errorf("wgpu: pending writes: destination texture retired before submit: %w", ErrReleased)
@@ -647,6 +652,14 @@ func (pw *pendingWrites) maintain(completedIndex uint64) {
 	if cutoff > 0 {
 		pw.inflight = pw.inflight[cutoff:]
 	}
+}
+
+// writesTo reports whether the current batch writes to the texture.
+func (pw *pendingWrites) writesTo(raw hal.Texture) bool {
+	pw.mu.Lock()
+	defer pw.mu.Unlock()
+	_, ok := pw.dstTextures[raw]
+	return ok
 }
 
 // HasPendingWork returns true if there are buffered writes waiting to be flushed.
