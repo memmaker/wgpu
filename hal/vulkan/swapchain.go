@@ -513,17 +513,7 @@ func (s *Surface) createSwapchain(device *Device, config *hal.SurfaceConfigurati
 	if capabilities.MaxImageArrayLayers == 0 {
 		return fmt.Errorf("vulkan: surface does not support one image array layer")
 	}
-	imageCount := capabilities.MinImageCount
-	if imageCount < math.MaxUint32 {
-		imageCount++
-	}
-	// GOGPU_VK_IMAGES asks for that many images instead (within the surface's range).
-	if n, err := strconv.Atoi(os.Getenv("GOGPU_VK_IMAGES")); err == nil && n > 0 {
-		imageCount = max(uint32(n), capabilities.MinImageCount)
-	}
-	if capabilities.MaxImageCount > 0 && imageCount > capabilities.MaxImageCount {
-		imageCount = capabilities.MaxImageCount
-	}
+	imageCount := swapchainImageCount(capabilities, os.Getenv("GOGPU_VK_IMAGES"))
 	if imageCount < capabilities.MinImageCount || imageCount == 0 {
 		return fmt.Errorf("vulkan: surface returned invalid image count range")
 	}
@@ -815,6 +805,30 @@ func (s *Surface) createSwapchain(device *Device, config *hal.SurfaceConfigurati
 	}
 
 	return nil
+}
+
+// minSwapchainImages is Rust wgpu's default: its desired frame latency of 2
+// plus the image on screen. With two images, a driver presenting a
+// fullscreen window by flipping (AMD on Windows 7) can hold both, and the
+// acquire fence then misses its timeout every few seconds.
+const minSwapchainImages = 3
+
+// swapchainImageCount is one more than the surface's minimum and at least
+// minSwapchainImages; override (GOGPU_VK_IMAGES), when a positive number,
+// asks for that many instead. Either stays within the surface's range.
+func swapchainImageCount(capabilities vk.SurfaceCapabilitiesKHR, override string) uint32 {
+	imageCount := capabilities.MinImageCount
+	if imageCount < math.MaxUint32 {
+		imageCount++
+	}
+	imageCount = max(imageCount, minSwapchainImages)
+	if n, err := strconv.Atoi(override); err == nil && n > 0 {
+		imageCount = max(uint32(n), capabilities.MinImageCount)
+	}
+	if capabilities.MaxImageCount > 0 && imageCount > capabilities.MaxImageCount {
+		imageCount = capabilities.MaxImageCount
+	}
+	return imageCount
 }
 
 func retireOldSwapchain(device *Device, oldSwapchain *Swapchain, oldHandle vk.SwapchainKHR) error {
@@ -1527,7 +1541,14 @@ func vkCreateImageViewSwapchain(d *Device, createInfo *vk.ImageViewCreateInfo, _
 	return d.cmds.CreateImageView(d.handle, createInfo, nil, view)
 }
 
+// vkDestroyImageViewSwapchain also drops the cached framebuffers built on
+// the view (Device.DestroyTextureView skips swapchain views): a recreated
+// swapchain's views can reuse the freed handles, and a framebuffer cache hit
+// on one would hand vkCmdBeginRenderPass a framebuffer of destroyed views.
 func vkDestroyImageViewSwapchain(d *Device, view vk.ImageView, _ *vk.AllocationCallbacks) {
+	if d.renderPassCache != nil {
+		d.renderPassCache.InvalidateFramebuffer(view)
+	}
 	d.cmds.DestroyImageView(d.handle, view, nil)
 }
 
