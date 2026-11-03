@@ -33,7 +33,7 @@ func BenchmarkPendingWrites_WriteBufferNonBatching(b *testing.B) {
 	b.ResetTimer()
 	b.ReportAllocs()
 	for i := 0; i < b.N; i++ {
-		_ = pw.writeBuffer(buf, gputypes.BufferUsageUniform|gputypes.BufferUsageCopyDst, 0, data)
+		_ = pw.writeBuffer(buf, gputypes.BufferUsageUniform|gputypes.BufferUsageCopyDst, 0, data, nil)
 	}
 }
 
@@ -57,7 +57,7 @@ func BenchmarkPendingWrites_WriteBufferBatching(b *testing.B) {
 	usage := gputypes.BufferUsageUniform | gputypes.BufferUsageCopyDst
 
 	// Warmup: create chunk, flush, recall — so steady-state has a free chunk.
-	_ = pw.writeBuffer(buf, usage, 0, data)
+	_ = pw.writeBuffer(buf, usage, 0, data, nil)
 	pw.mu.Lock()
 	pw.flush()
 	if pw.belt != nil {
@@ -70,7 +70,7 @@ func BenchmarkPendingWrites_WriteBufferBatching(b *testing.B) {
 	b.ReportAllocs()
 	subIdx := uint64(2)
 	for i := 0; i < b.N; i++ {
-		_ = pw.writeBuffer(buf, usage, 0, data)
+		_ = pw.writeBuffer(buf, usage, 0, data, nil)
 		// Simulate frame boundary: flush + maintain every 20 writes (typical frame).
 		if i%20 == 19 {
 			pw.mu.Lock()

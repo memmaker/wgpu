@@ -184,7 +184,7 @@ func TestPendingWrites_WriteBufferNonBatching(t *testing.T) {
 	}
 
 	data := []byte{1, 2, 3, 4}
-	if err := pw.writeBuffer(buf, gputypes.BufferUsageCopyDst|gputypes.BufferUsageVertex, 8, data); err != nil {
+	if err := pw.writeBuffer(buf, gputypes.BufferUsageCopyDst|gputypes.BufferUsageVertex, 8, data, nil); err != nil {
 		t.Fatalf("writeBuffer: %v", err)
 	}
 
@@ -217,7 +217,7 @@ func TestPendingWrites_WriteBufferBatching(t *testing.T) {
 
 	data := []byte{10, 20, 30, 40, 50}
 	usage := gputypes.BufferUsageCopyDst | gputypes.BufferUsageVertex | gputypes.BufferUsageUniform
-	if err := pw.writeBuffer(dstBuf, gputypes.BufferUsageCopyDst|gputypes.BufferUsageVertex|gputypes.BufferUsageUniform, 16, data); err != nil {
+	if err := pw.writeBuffer(dstBuf, gputypes.BufferUsageCopyDst|gputypes.BufferUsageVertex|gputypes.BufferUsageUniform, 16, data, nil); err != nil {
 		t.Fatalf("writeBuffer: %v", err)
 	}
 
@@ -246,7 +246,7 @@ func TestPendingWrites_WriteBufferBatching(t *testing.T) {
 	pw2, _, _ := createBatchingPW(t)
 	defer pw2.destroy()
 
-	if err := pw2.writeBuffer(dstBuf, gputypes.BufferUsageCopyDst|gputypes.BufferUsageVertex, 0, data); err != nil {
+	if err := pw2.writeBuffer(dstBuf, gputypes.BufferUsageCopyDst|gputypes.BufferUsageVertex, 0, data, nil); err != nil {
 		t.Fatalf("writeBuffer: %v", err)
 	}
 
@@ -272,7 +272,7 @@ func TestPendingWrites_WriteBufferEmptyData(t *testing.T) {
 
 	dstBuf := &noop.Resource{}
 	// Empty data should be a no-op for batching.
-	if err := pw.writeBuffer(dstBuf, gputypes.BufferUsageCopyDst, 0, []byte{}); err != nil {
+	if err := pw.writeBuffer(dstBuf, gputypes.BufferUsageCopyDst, 0, []byte{}, nil); err != nil {
 		t.Fatalf("writeBuffer empty: %v", err)
 	}
 
@@ -463,7 +463,7 @@ func TestPendingWrites_FlushWithPendingWork(t *testing.T) {
 	dstBuf := &noop.Resource{}
 	data := []byte{1, 2, 3, 4}
 	usage := gputypes.BufferUsageCopyDst | gputypes.BufferUsageVertex
-	if err := pw.writeBuffer(dstBuf, usage, 0, data); err != nil {
+	if err := pw.writeBuffer(dstBuf, usage, 0, data, nil); err != nil {
 		t.Fatalf("writeBuffer: %v", err)
 	}
 
@@ -619,7 +619,7 @@ func TestPendingWrites_HasPendingWork(t *testing.T) {
 
 	// Write something.
 	dstBuf := &noop.Resource{}
-	if err := pw.writeBuffer(dstBuf, gputypes.BufferUsageCopyDst|gputypes.BufferUsageVertex, 0, []byte{1, 2, 3, 4}); err != nil {
+	if err := pw.writeBuffer(dstBuf, gputypes.BufferUsageCopyDst|gputypes.BufferUsageVertex, 0, []byte{1, 2, 3, 4}, nil); err != nil {
 		t.Fatalf("writeBuffer: %v", err)
 	}
 
@@ -657,7 +657,7 @@ func TestPendingWrites_DestroyCleanup(t *testing.T) {
 
 	// Write to create staging + encoder.
 	dstBuf := &noop.Resource{}
-	if err := pw.writeBuffer(dstBuf, gputypes.BufferUsageCopyDst, 0, []byte{1}); err != nil {
+	if err := pw.writeBuffer(dstBuf, gputypes.BufferUsageCopyDst, 0, []byte{1}, nil); err != nil {
 		t.Fatalf("writeBuffer: %v", err)
 	}
 
@@ -956,7 +956,7 @@ func TestPendingWrites_WriteBufferEmptyBatching(t *testing.T) {
 	defer pw.destroy()
 
 	dstBuf := &noop.Resource{}
-	if err := pw.writeBuffer(dstBuf, gputypes.BufferUsageCopyDst, 0, []byte{}); err != nil {
+	if err := pw.writeBuffer(dstBuf, gputypes.BufferUsageCopyDst, 0, []byte{}, nil); err != nil {
 		t.Fatalf("writeBuffer(empty): %v", err)
 	}
 	if pw.isRecording {
@@ -973,10 +973,10 @@ func TestPendingWrites_MultipleWritesThenFlush(t *testing.T) {
 	data := []byte{1, 2, 3, 4}
 
 	// Multiple writes should accumulate.
-	if err := pw.writeBuffer(buf1, gputypes.BufferUsageCopyDst|gputypes.BufferUsageVertex, 0, data); err != nil {
+	if err := pw.writeBuffer(buf1, gputypes.BufferUsageCopyDst|gputypes.BufferUsageVertex, 0, data, nil); err != nil {
 		t.Fatalf("writeBuffer 1: %v", err)
 	}
-	if err := pw.writeBuffer(buf2, gputypes.BufferUsageCopyDst|gputypes.BufferUsageUniform, 0, data); err != nil {
+	if err := pw.writeBuffer(buf2, gputypes.BufferUsageCopyDst|gputypes.BufferUsageUniform, 0, data, nil); err != nil {
 		t.Fatalf("writeBuffer 2: %v", err)
 	}
 
@@ -1019,13 +1019,13 @@ func TestPendingWrites_ActivateReusesEncoder(t *testing.T) {
 	defer pw.destroy()
 
 	// First write activates encoder.
-	if err := pw.writeBuffer(&noop.Resource{}, gputypes.BufferUsageCopyDst, 0, []byte{1}); err != nil {
+	if err := pw.writeBuffer(&noop.Resource{}, gputypes.BufferUsageCopyDst, 0, []byte{1}, nil); err != nil {
 		t.Fatalf("write 1: %v", err)
 	}
 	firstEncoder := pw.encoder
 
 	// Second write should reuse the same encoder.
-	if err := pw.writeBuffer(&noop.Resource{}, gputypes.BufferUsageCopyDst, 0, []byte{2}); err != nil {
+	if err := pw.writeBuffer(&noop.Resource{}, gputypes.BufferUsageCopyDst, 0, []byte{2}, nil); err != nil {
 		t.Fatalf("write 2: %v", err)
 	}
 
@@ -1039,7 +1039,7 @@ func TestPendingWrites_FlushThenWriteGetsNewEncoder(t *testing.T) {
 	defer pw.destroy()
 
 	// Write and flush.
-	if err := pw.writeBuffer(&noop.Resource{}, gputypes.BufferUsageCopyDst, 0, []byte{1}); err != nil {
+	if err := pw.writeBuffer(&noop.Resource{}, gputypes.BufferUsageCopyDst, 0, []byte{1}, nil); err != nil {
 		t.Fatalf("write: %v", err)
 	}
 
@@ -1055,7 +1055,7 @@ func TestPendingWrites_FlushThenWriteGetsNewEncoder(t *testing.T) {
 	_ = flushedBufs
 
 	// Write again — should get a new encoder from pool.
-	if err := pw.writeBuffer(&noop.Resource{}, gputypes.BufferUsageCopyDst, 0, []byte{2}); err != nil {
+	if err := pw.writeBuffer(&noop.Resource{}, gputypes.BufferUsageCopyDst, 0, []byte{2}, nil); err != nil {
 		t.Fatalf("write after flush: %v", err)
 	}
 
@@ -1104,7 +1104,7 @@ func TestPendingWrites_WriteBufferNonBatchingVerifiesData(t *testing.T) {
 	}
 
 	data := []byte{0xAA, 0xBB, 0xCC, 0xDD}
-	if err := pw.writeBuffer(buf, gputypes.BufferUsageCopyDst, 4, data); err != nil {
+	if err := pw.writeBuffer(buf, gputypes.BufferUsageCopyDst, 4, data, nil); err != nil {
 		t.Fatalf("writeBuffer: %v", err)
 	}
 

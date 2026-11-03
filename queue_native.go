@@ -140,7 +140,9 @@ func (q *Queue) Submit(commandBuffers ...*CommandBuffer) (uint64, error) {
 				encoder:         flushedEncoder,
 				dstTextures:     flushedDstTextures,
 				dstBuffers:      flushedDstBuffers,
+				bufRefs:         q.pending.flushedRefs,
 			})
+			q.pending.flushedRefs = nil
 		}
 		// Update the staging belt with the actual submission index
 		// (belt.finish() was called during flush() before Submit).
@@ -330,7 +332,7 @@ func (q *Queue) WriteBuffer(buffer *Buffer, offset uint64, data []byte) error {
 	// DX12: MapWrite buffers now use HEAP_TYPE_CUSTOM with WRITE_COMBINE + COMMON
 	// state (matching Rust suballocation.rs:437), allowing CopyBufferRegion as dst.
 	if q.pending != nil {
-		return q.pending.writeBuffer(halBuffer, buffer.Usage(), offset, data)
+		return q.pending.writeBuffer(halBuffer, buffer.Usage(), offset, data, buffer.core.Ref)
 	}
 
 	return q.hal.WriteBuffer(halBuffer, offset, data)

@@ -16,6 +16,12 @@ type surfaceTextureLifetimeDevice struct {
 	noop.Device
 	destroyedTextures int
 	destroyedViews    int
+	destroyedBuffers  []hal.Buffer
+}
+
+func (d *surfaceTextureLifetimeDevice) DestroyBuffer(buffer hal.Buffer) {
+	d.destroyedBuffers = append(d.destroyedBuffers, buffer)
+	d.Device.DestroyBuffer(buffer)
 }
 
 func (d *surfaceTextureLifetimeDevice) DestroyTexture(texture hal.Texture) {
@@ -782,5 +788,51 @@ func TestPendingWriteTextureSurvivesRelease(t *testing.T) {
 	}
 	if rawQueue.submitCalls != 1 {
 		t.Fatalf("HAL Submit calls = %d, want 1", rawQueue.submitCalls)
+	}
+}
+
+// A buffer released while a queued write to it is pending stays alive for
+// that write: the batch's copy into it goes out with the next Submit, and
+// only once the GPU has finished that submission is the buffer destroyed.
+func TestPendingWriteBufferSurvivesRelease(t *testing.T) {
+	surface, _, device, rawDevice := newAcquiredSurfaceForLifetimeTest(t)
+	defer device.Release()
+	defer surface.Release()
+
+	rawQueue := &mockBatchingQueue{}
+	pool := newEncoderPool(rawDevice)
+	device.cmdEncoderPool = pool
+	device.queue.hal = rawQueue
+	device.queue.pending = newPendingWrites(rawDevice, rawQueue, pool)
+
+	buffer, err := device.CreateBuffer(&BufferDescriptor{Size: 16,
+		Usage: gputypes.BufferUsageVertex | gputypes.BufferUsageCopyDst})
+	if err != nil {
+		t.Fatalf("CreateBuffer: %v", err)
+	}
+	raw := buffer.halBuffer()
+	destroyed := func() bool {
+		for _, b := range rawDevice.destroyedBuffers {
+			if b == raw {
+				return true
+			}
+		}
+		return false
+	}
+	if err := device.Queue().WriteBuffer(buffer, 0, []byte{1, 2, 3, 4}); err != nil {
+		t.Fatalf("WriteBuffer: %v", err)
+	}
+	buffer.Release()
+	if destroyed() {
+		t.Fatal("buffer destroyed while a write to it was queued")
+	}
+	if _, err := device.Queue().Submit(); err != nil {
+		t.Fatalf("Submit after Release: %v", err)
+	}
+	device.queue.pending.mu.Lock()
+	device.queue.pending.maintain(^uint64(0)) // the GPU finished everything
+	device.queue.pending.mu.Unlock()
+	if !destroyed() {
+		t.Fatal("buffer not destroyed once its write completed")
 	}
 }

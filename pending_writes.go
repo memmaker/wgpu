@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	"github.com/gogpu/gputypes"
+	"github.com/gogpu/wgpu/core"
 	"github.com/gogpu/wgpu/hal"
 )
 
@@ -65,6 +66,13 @@ type pendingWrites struct {
 	// not on hal::Buffer). Used by flush() to compute COPY_DST → read-state barriers.
 	dstBuffers map[hal.Buffer]gputypes.BufferUsage
 
+	// bufRefs hold the buffers written in this batch (a reference each): a
+	// buffer released before the batch is submitted would be destroyed with
+	// the copy into it still recorded, which then writes freed GPU memory.
+	// flushedRefs are the last flushed batch's, until Submit takes them.
+	bufRefs     map[hal.Buffer]*core.ResourceRef
+	flushedRefs []*core.ResourceRef
+
 	// dstTextures tracks textures that have pending writes. The wrapper list
 	// preserves every public lifetime that contributed commands for the raw
 	// texture. This matters for swapchains, which may reuse the same HAL texture
@@ -101,6 +109,7 @@ type inflightSubmission struct {
 	// executing commands that reference them. Root cause of DX12 TDR (BUG-DX12-006).
 	dstTextures []hal.Texture
 	dstBuffers  []hal.Buffer
+	bufRefs     []*core.ResourceRef // dropped once the GPU is done (see pendingWrites.bufRefs)
 }
 
 // newPendingWrites creates a pendingWrites for the given HAL device and queue.
@@ -119,6 +128,7 @@ func newPendingWrites(halDevice hal.Device, halQueue hal.Queue, pool *encoderPoo
 		halDevice:    halDevice,
 		halQueue:     halQueue,
 		dstBuffers:   make(map[hal.Buffer]gputypes.BufferUsage),
+		bufRefs:      make(map[hal.Buffer]*core.ResourceRef),
 		dstTextures:  make(map[hal.Texture][]*Texture),
 		usesBatching: halQueue.SupportsCommandBufferCopies(),
 	}
@@ -145,7 +155,7 @@ func newPendingWrites(halDevice hal.Device, halQueue hal.Queue, pool *encoderPoo
 // API level (wgpu.Buffer → Queue.WriteBuffer → here). This matches Rust wgpu-core
 // where usage lives on core::Buffer, not hal::Buffer. Used by flush() to compute
 // correct COPY_DST → read-state transition barriers (BUG-DX12-010).
-func (pw *pendingWrites) writeBuffer(buffer hal.Buffer, usage gputypes.BufferUsage, offset uint64, data []byte) error {
+func (pw *pendingWrites) writeBuffer(buffer hal.Buffer, usage gputypes.BufferUsage, offset uint64, data []byte, ref *core.ResourceRef) error {
 	pw.mu.Lock()
 	defer pw.mu.Unlock()
 
@@ -198,6 +208,10 @@ func (pw *pendingWrites) writeBuffer(buffer hal.Buffer, usage gputypes.BufferUsa
 		enc.CopyBufferToBuffer(alloc.buffer, buffer, pw.copyRegion[:])
 	}
 
+	if _, ok := pw.bufRefs[buffer]; !ok && ref != nil {
+		ref.Clone()
+		pw.bufRefs[buffer] = ref
+	}
 	// Track destination buffer for barrier computation at flush time.
 	pw.dstBuffers[buffer] = usage
 
@@ -554,6 +568,11 @@ func (pw *pendingWrites) flush() (hal.CommandBuffer, hal.CommandEncoder, []hal.T
 	for buf := range pw.dstBuffers {
 		flushedDstBuffers = append(flushedDstBuffers, buf)
 	}
+	pw.flushedRefs = nil
+	for _, r := range pw.bufRefs {
+		pw.flushedRefs = append(pw.flushedRefs, r)
+	}
+	clear(pw.bufRefs)
 	pw.isRecording = false
 	pw.encoder = nil
 
@@ -587,6 +606,10 @@ func (pw *pendingWrites) discardRecording() {
 	if pw.belt != nil {
 		pw.belt.discardActive()
 	}
+	for _, r := range pw.bufRefs {
+		r.Drop()
+	}
+	clear(pw.bufRefs)
 
 	pw.isRecording = false
 	pw.encoder = nil
@@ -603,6 +626,10 @@ func (pw *pendingWrites) cancelFlush(cmdBuf hal.CommandBuffer, encoder hal.Comma
 	for _, texture := range dstTextures {
 		texture.DecPendingRef()
 	}
+	for _, r := range pw.flushedRefs {
+		r.Drop()
+	}
+	pw.flushedRefs = nil
 	if encoder != nil {
 		encoder.ResetAll([]hal.CommandBuffer{cmdBuf})
 		if pw.pool != nil {
@@ -639,6 +666,9 @@ func (pw *pendingWrites) maintain(completedIndex uint64) {
 		// This allows deferred Destroy to proceed now that GPU is done.
 		for _, tex := range sub.dstTextures {
 			tex.DecPendingRef()
+		}
+		for _, r := range sub.bufRefs {
+			r.Drop()
 		}
 		// Reset the encoder and return it to the pool.
 		if sub.encoder != nil && sub.cmdBuf != nil {
@@ -697,6 +727,9 @@ func (pw *pendingWrites) destroy() {
 		}
 		for _, tex := range sub.dstTextures {
 			tex.DecPendingRef()
+		}
+		for _, r := range sub.bufRefs {
+			r.Drop()
 		}
 	}
 	pw.inflight = nil
