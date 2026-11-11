@@ -361,13 +361,7 @@ func (e *CommandEncoder) setupSurfaceTarget(desc *hal.RenderPassDescriptor, tv *
 		// The swapchain FBO is a real GL FBO (not FBO 0), so glFramebufferTexture2D
 		// works. Matches Rust wgpu-hal GLES: BindAttachment for depth/stencil after
 		// ResetFramebuffer { is_default: false } (command.rs:575-601).
-		if desc.DepthStencilAttachment != nil {
-			if dsView, ok := desc.DepthStencilAttachment.View.(*TextureView); ok && dsView.texture != nil {
-				e.commands = append(e.commands, &AttachDepthStencilToFBOCommand{
-					depthTexture: dsView.texture,
-				})
-			}
-		}
+		e.commands = append(e.commands, &AttachDepthStencilToFBOCommand{depthTexture: depthStencilTexture(desc)})
 		return
 	}
 	// Fallback: no surface texture (shouldn't normally happen for isSurface=true
@@ -401,15 +395,8 @@ func (e *CommandEncoder) setupOffscreenTarget(
 		})
 	}
 
-	// Attach depth/stencil texture to the FBO if provided.
-	if desc.DepthStencilAttachment != nil {
-		if dsView, ok := desc.DepthStencilAttachment.View.(*TextureView); ok && dsView.texture != nil {
-			e.commands = append(e.commands, &AttachDepthStencilCommand{
-				colorTexture: tv.texture,
-				depthTexture: dsView.texture,
-			})
-		}
-	}
+	// Attach the pass's depth/stencil texture, or detach the last pass's.
+	e.commands = append(e.commands, &AttachDepthStencilCommand{colorTexture: tv.texture, depthTexture: depthStencilTexture(desc)})
 
 	rpe.fbHeight = tv.texture.size.Height
 	e.commands = append(e.commands, &SetViewportCommand{
@@ -955,8 +942,31 @@ func (c *AttachDepthStencilCommand) Execute(ctx *gl.Context) {
 	if c.colorTexture.fbo == 0 {
 		return
 	}
-	attachment := depthStencilAttachmentPoint(c.depthTexture.format)
-	ctx.FramebufferTexture2D(gl.FRAMEBUFFER, attachment, c.depthTexture.target, c.depthTexture.id, 0)
+	bindDepthStencil(ctx, c.depthTexture)
+}
+
+// bindDepthStencil makes tex (nil: none) the bound FBO's only depth and
+// stencil attachment. An FBO keeps its attachments across passes, so
+// attaching a depth-only texture after a depth-stencil one would leave the
+// old texture on GL_STENCIL_ATTACHMENT, and a pass without depth would
+// keep the previous pass's. The AMD Windows 7 driver (HD 8280E) then drew
+// no world or GUI after VoxelLib's stencil hand pass, though the FBO
+// reported complete. Rust wgpu-hal resets the FBO per pass.
+func bindDepthStencil(ctx *gl.Context, tex *Texture) {
+	ctx.FramebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.TEXTURE_2D, 0, 0)
+	if tex != nil {
+		ctx.FramebufferTexture2D(gl.FRAMEBUFFER, depthStencilAttachmentPoint(tex.format), tex.target, tex.id, 0)
+	}
+}
+
+// depthStencilTexture is the pass's depth/stencil texture, nil without one.
+func depthStencilTexture(desc *hal.RenderPassDescriptor) *Texture {
+	if desc.DepthStencilAttachment != nil {
+		if v, ok := desc.DepthStencilAttachment.View.(*TextureView); ok {
+			return v.texture
+		}
+	}
+	return nil
 }
 
 // depthStencilAttachmentPoint returns the GL attachment point for a depth/stencil
@@ -986,8 +996,7 @@ type AttachDepthStencilToFBOCommand struct {
 }
 
 func (c *AttachDepthStencilToFBOCommand) Execute(ctx *gl.Context) {
-	attachment := depthStencilAttachmentPoint(c.depthTexture.format)
-	ctx.FramebufferTexture2D(gl.FRAMEBUFFER, attachment, c.depthTexture.target, c.depthTexture.id, 0)
+	bindDepthStencil(ctx, c.depthTexture)
 }
 
 // MSAAResolveCommand resolves an MSAA framebuffer to a single-sample framebuffer
