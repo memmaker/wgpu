@@ -468,3 +468,23 @@ func TestRenderPassEncoder_SetStencilReference(t *testing.T) {
 		t.Errorf("ref = %d, want 128", cmd.ref)
 	}
 }
+
+// A vertex buffer set before the pipeline is bound with that pipeline's
+// layout (WebGPU binds the two independently; GL needs the layout).
+func TestRenderPassEncoder_VertexBufferBeforePipeline(t *testing.T) {
+	enc := &CommandEncoder{}
+	_ = enc.BeginEncoding("test")
+	rpe := enc.BeginRenderPass(&hal.RenderPassDescriptor{}).(*RenderPassEncoder)
+	p := &RenderPipeline{vertexBuffers: []gputypes.VertexBufferLayout{{ArrayStride: 20}}}
+	rpe.SetVertexBuffer(0, &Buffer{id: 10}, 40)
+	rpe.SetPipeline(p)
+	var last *SetVertexBufferCommand
+	for _, c := range enc.commands {
+		if v, ok := c.(*SetVertexBufferCommand); ok {
+			last = v
+		}
+	}
+	if last == nil || last.layout != &p.vertexBuffers[0] || last.offset != 40 || last.buffer.id != 10 {
+		t.Fatalf("last vertex buffer command = %+v, want buffer 10 at 40 with the pipeline's layout", last)
+	}
+}

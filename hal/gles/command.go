@@ -470,6 +470,7 @@ type RenderPassEncoder struct {
 	desc          *hal.RenderPassDescriptor
 	pipeline      *RenderPipeline
 	vertexBuffers []*Buffer
+	vertexOffsets []uint64 // per slot, with vertexBuffers
 	indexBuffer   *Buffer
 	indexFormat   gputypes.IndexFormat
 	indexOffset   uint64
@@ -557,6 +558,7 @@ func (e *RenderPassEncoder) SetPipeline(pipeline hal.RenderPipeline) {
 	if !ok {
 		return
 	}
+	changed := e.pipeline != p
 	e.pipeline = p
 	e.encoder.commands = append(e.encoder.commands,
 		&UseProgramCommand{programID: p.programID},
@@ -569,6 +571,16 @@ func (e *RenderPassEncoder) SetPipeline(pipeline hal.RenderPipeline) {
 			stencilRef:   e.stencilRef,
 		},
 	)
+	// WebGPU binds vertex buffers independently of the pipeline, but GL's
+	// attribute pointers come from the pipeline's layout: re-point buffers
+	// set before this pipeline at its layout.
+	if changed {
+		for slot, buf := range e.vertexBuffers {
+			if buf != nil {
+				e.emitVertexBuffer(uint32(slot))
+			}
+		}
+	}
 }
 
 // SetBindGroup sets a bind group.
@@ -609,18 +621,24 @@ func (e *RenderPassEncoder) SetVertexBuffer(slot uint32, buffer hal.Buffer, offs
 	for len(e.vertexBuffers) <= int(slot) {
 		e.vertexBuffers = append(e.vertexBuffers, nil)
 	}
-	e.vertexBuffers[slot] = buf
+	for len(e.vertexOffsets) <= int(slot) {
+		e.vertexOffsets = append(e.vertexOffsets, 0)
+	}
+	e.vertexBuffers[slot], e.vertexOffsets[slot] = buf, offset
+	e.emitVertexBuffer(slot)
+}
 
-	// Get vertex layout from the current pipeline for this slot.
+// emitVertexBuffer binds slot's buffer with the current pipeline's layout
+// for the slot.
+func (e *RenderPassEncoder) emitVertexBuffer(slot uint32) {
 	var layout *gputypes.VertexBufferLayout
 	if e.pipeline != nil && int(slot) < len(e.pipeline.vertexBuffers) {
 		layout = &e.pipeline.vertexBuffers[slot]
 	}
-
 	e.encoder.commands = append(e.encoder.commands, &SetVertexBufferCommand{
 		slot:   slot,
-		buffer: buf,
-		offset: offset,
+		buffer: e.vertexBuffers[slot],
+		offset: e.vertexOffsets[slot],
 		layout: layout,
 	})
 }
