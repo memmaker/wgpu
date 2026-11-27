@@ -767,3 +767,16 @@ func TestCompositeAlphaModeToDXGI(t *testing.T) {
 		})
 	}
 }
+
+// TestAlphaBlendFactor: no colour factor reaches the alpha channel.
+func TestAlphaBlendFactor(t *testing.T) {
+	for f, want := range map[gputypes.BlendFactor]d3d12.D3D12_BLEND{
+		gputypes.BlendFactorSrc: d3d12.D3D12_BLEND_SRC_ALPHA, gputypes.BlendFactorOneMinusSrc: d3d12.D3D12_BLEND_INV_SRC_ALPHA,
+		gputypes.BlendFactorDst: d3d12.D3D12_BLEND_DEST_ALPHA, gputypes.BlendFactorOneMinusDst: d3d12.D3D12_BLEND_INV_DEST_ALPHA,
+		gputypes.BlendFactorOne: d3d12.D3D12_BLEND_ONE, gputypes.BlendFactorSrcAlpha: d3d12.D3D12_BLEND_SRC_ALPHA,
+	} {
+		if got := alphaBlendFactorToD3D12(f); got != want {
+			t.Errorf("alphaBlendFactorToD3D12(%v) = %v, want %v", f, got, want)
+		}
+	}
+}

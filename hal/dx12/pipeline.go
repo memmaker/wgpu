@@ -710,8 +710,8 @@ func buildRenderTargetBlendDesc(target *gputypes.ColorTargetState) d3d12.D3D12_R
 		desc.SrcBlend = blendFactorToD3D12(target.Blend.Color.SrcFactor)
 		desc.DestBlend = blendFactorToD3D12(target.Blend.Color.DstFactor)
 		desc.BlendOp = blendOperationToD3D12(target.Blend.Color.Operation)
-		desc.SrcBlendAlpha = blendFactorToD3D12(target.Blend.Alpha.SrcFactor)
-		desc.DestBlendAlpha = blendFactorToD3D12(target.Blend.Alpha.DstFactor)
+		desc.SrcBlendAlpha = alphaBlendFactorToD3D12(target.Blend.Alpha.SrcFactor)
+		desc.DestBlendAlpha = alphaBlendFactorToD3D12(target.Blend.Alpha.DstFactor)
 		desc.BlendOpAlpha = blendOperationToD3D12(target.Blend.Alpha.Operation)
 	}
 

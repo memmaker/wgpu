@@ -390,6 +390,24 @@ func blendFactorToD3D12(factor gputypes.BlendFactor) d3d12.D3D12_BLEND {
 	}
 }
 
+// alphaBlendFactorToD3D12 converts a WebGPU blend factor of the alpha
+// channel: there a colour factor means its alpha, and D3D12 refuses the
+// *_COLOR values in SrcBlendAlpha and DestBlendAlpha (E_INVALIDARG).
+func alphaBlendFactorToD3D12(factor gputypes.BlendFactor) d3d12.D3D12_BLEND {
+	switch factor {
+	case gputypes.BlendFactorSrc:
+		return d3d12.D3D12_BLEND_SRC_ALPHA
+	case gputypes.BlendFactorOneMinusSrc:
+		return d3d12.D3D12_BLEND_INV_SRC_ALPHA
+	case gputypes.BlendFactorDst:
+		return d3d12.D3D12_BLEND_DEST_ALPHA
+	case gputypes.BlendFactorOneMinusDst:
+		return d3d12.D3D12_BLEND_INV_DEST_ALPHA
+	default:
+		return blendFactorToD3D12(factor)
+	}
+}
+
 // blendOperationToD3D12 converts a WebGPU blend operation to D3D12.
 func blendOperationToD3D12(op gputypes.BlendOperation) d3d12.D3D12_BLEND_OP {
 	switch op {
