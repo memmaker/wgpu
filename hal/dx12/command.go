@@ -507,9 +507,14 @@ func (e *CommandEncoder) BeginComputePass(desc *hal.ComputePassDescriptor) hal.C
 
 // RenderPassEncoder implements hal.RenderPassEncoder for DirectX 12.
 type RenderPassEncoder struct {
-	encoder            *CommandEncoder
-	desc               *hal.RenderPassDescriptor
-	pipeline           *RenderPipeline
+	encoder  *CommandEncoder
+	desc     *hal.RenderPassDescriptor
+	pipeline *RenderPipeline
+	groups   boundGroups
+	// vertexBuffers are the buffers of SetVertexBuffer by slot: their
+	// view's stride is the pipeline's, so SetPipeline sets them again
+	// (WebGPU allows SetVertexBuffer before SetPipeline).
+	vertexBuffers      []boundVertexBuffer
 	indexFormat        gputypes.IndexFormat
 	descriptorHeapsSet bool // Tracks whether descriptor heaps have been bound
 
@@ -611,6 +616,10 @@ func (e *RenderPassEncoder) SetPipeline(pipeline hal.RenderPipeline) {
 	if !ok || !e.encoder.isRecording {
 		return
 	}
+	var before *d3d12.ID3D12RootSignature
+	if e.pipeline != nil {
+		before = e.pipeline.rootSignature
+	}
 	e.pipeline = p
 
 	e.encoder.cmdList.SetPipelineState(p.pso)
@@ -618,6 +627,16 @@ func (e *RenderPassEncoder) SetPipeline(pipeline hal.RenderPipeline) {
 		e.encoder.cmdList.SetGraphicsRootSignature(p.rootSignature)
 	}
 	e.encoder.cmdList.IASetPrimitiveTopology(p.topology)
+	if p.rootSignature != before {
+		if len(e.groups) > 0 && !e.descriptorHeapsSet {
+			e.encoder.ensureDescriptorHeapsBound()
+			e.descriptorHeapsSet = true
+		}
+		e.encoder.rebindGroups(e.groups, false, p.groupMappings)
+	}
+	for slot := range e.vertexBuffers {
+		e.applyVertexBuffer(uint32(slot))
+	}
 
 	// Bind the global sampler descriptor heap to the sampler root parameter.
 	// This is the ONE root parameter that covers all 2048+2048 sampler slots.
@@ -647,23 +666,13 @@ func (e *RenderPassEncoder) SetBindGroup(index uint32, group hal.BindGroup, offs
 		e.descriptorHeapsSet = true
 	}
 
-	// Get group mappings from the current pipeline.
-	var mappings []rootParamMapping
+	// The group is bound through the pipeline's root signature: without
+	// a pipeline it waits for SetPipeline (rebindGroups).
+	e.groups.set(index, bg, offsets)
 	if e.pipeline != nil {
-		mappings = e.pipeline.groupMappings
+		e.encoder.bindGroupToRootTables(index, bg, false, e.pipeline.groupMappings, offsets)
 	}
-
-	// Bind the group using graphics root descriptor tables.
-	e.encoder.bindGroupToRootTables(index, bg, false, mappings)
 	e.encoder.trackBindGroupState(bg)
-
-	// TODO(#343): DX12 dynamic uniform buffer offsets require root CBV descriptors
-	// (not descriptor tables) so the GPU virtual address can be adjusted per-draw.
-	// Rust wgpu-hal uses DynamicBuffer::Uniform(gpu_base) with root descriptor slots
-	// and DynamicBuffer::Storage with root constants for storage buffer offsets.
-	// This requires restructuring CreatePipelineLayout to allocate root parameter
-	// slots for each dynamic buffer binding. See Rust wgpu-hal dx12/command.rs:1175-1236.
-	_ = offsets
 }
 
 // SetVertexBuffer sets a vertex buffer.
@@ -676,18 +685,30 @@ func (e *RenderPassEncoder) SetVertexBuffer(slot uint32, buffer hal.Buffer, offs
 		e.encoder.emitStateBarrierPlans([]stateBarrierPlan{{resource: buf, subresource: d3d12.D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES, before: before, after: target}})
 	}
 
-	// Get stride from pipeline if available
-	var stride uint32
-	if e.pipeline != nil && slot < uint32(len(e.pipeline.vertexStrides)) {
-		stride = e.pipeline.vertexStrides[slot]
+	for uint32(len(e.vertexBuffers)) <= slot {
+		e.vertexBuffers = append(e.vertexBuffers, boundVertexBuffer{})
 	}
+	e.vertexBuffers[slot] = boundVertexBuffer{buf, offset}
+	e.applyVertexBuffer(slot)
+}
 
+type boundVertexBuffer struct {
+	buf    *Buffer
+	offset uint64
+}
+
+// applyVertexBuffer sets slot's buffer view with the pipeline's stride;
+// without a pipeline (or a slot it does not read) it waits for SetPipeline.
+func (e *RenderPassEncoder) applyVertexBuffer(slot uint32) {
+	vb := e.vertexBuffers[slot]
+	if vb.buf == nil || e.pipeline == nil || slot >= uint32(len(e.pipeline.vertexStrides)) {
+		return
+	}
 	vbv := d3d12.D3D12_VERTEX_BUFFER_VIEW{
-		BufferLocation: buf.gpuVA + offset,
-		SizeInBytes:    uint32(buf.size - offset),
-		StrideInBytes:  stride,
+		BufferLocation: vb.buf.gpuVA + vb.offset,
+		SizeInBytes:    uint32(vb.buf.size - vb.offset),
+		StrideInBytes:  e.pipeline.vertexStrides[slot],
 	}
-
 	e.encoder.cmdList.IASetVertexBuffers(slot, 1, &vbv)
 }
 
@@ -869,6 +890,7 @@ func (e *RenderPassEncoder) ExecuteBundle(bundle hal.RenderBundle) {
 type ComputePassEncoder struct {
 	encoder            *CommandEncoder
 	pipeline           *ComputePipeline
+	groups             boundGroups
 	descriptorHeapsSet bool // Tracks whether descriptor heaps have been bound
 
 	// boundStorageBuffers tracks storage buffers from SetBindGroup calls.
@@ -905,11 +927,22 @@ func (e *ComputePassEncoder) SetPipeline(pipeline hal.ComputePipeline) {
 	if !ok || !e.encoder.isRecording {
 		return
 	}
+	var before *d3d12.ID3D12RootSignature
+	if e.pipeline != nil {
+		before = e.pipeline.rootSignature
+	}
 	e.pipeline = p
 
 	e.encoder.cmdList.SetPipelineState(p.pso)
 	if p.rootSignature != nil {
 		e.encoder.cmdList.SetComputeRootSignature(p.rootSignature)
+	}
+	if p.rootSignature != before {
+		if len(e.groups) > 0 && !e.descriptorHeapsSet {
+			e.encoder.ensureDescriptorHeapsBound()
+			e.descriptorHeapsSet = true
+		}
+		e.encoder.rebindGroups(e.groups, true, p.groupMappings)
 	}
 
 	// Bind the global sampler descriptor heap to the sampler root parameter.
@@ -939,14 +972,11 @@ func (e *ComputePassEncoder) SetBindGroup(index uint32, group hal.BindGroup, off
 		e.descriptorHeapsSet = true
 	}
 
-	// Get group mappings from the current pipeline.
-	var mappings []rootParamMapping
+	// As RenderPassEncoder.SetBindGroup.
+	e.groups.set(index, bg, offsets)
 	if e.pipeline != nil {
-		mappings = e.pipeline.groupMappings
+		e.encoder.bindGroupToRootTables(index, bg, true, e.pipeline.groupMappings, offsets)
 	}
-
-	// Bind the group using compute root descriptor tables.
-	e.encoder.bindGroupToRootTables(index, bg, true, mappings)
 	e.encoder.trackBindGroupState(bg)
 
 	// Track storage buffers from this bind group for state tracking.
@@ -956,10 +986,8 @@ func (e *ComputePassEncoder) SetBindGroup(index uint32, group hal.BindGroup, off
 	// entry types (BindingTypeStorageBuffer) with buffer binding handles.
 	e.boundStorageBuffers = append(e.boundStorageBuffers, bg.storageBuffers...)
 
-	// TODO(#343): DX12 dynamic buffer offsets — same as RenderPassEncoder.SetBindGroup.
-	// Requires root CBV slots for dynamic uniform buffers and root constants for
-	// dynamic storage buffer offsets. See Rust wgpu-hal dx12/command.rs:1175-1236.
-	_ = offsets
+	// TODO(#343): dynamic storage buffer offsets (root constants, as Rust
+	// wgpu-hal dx12/command.rs); dynamic uniform buffers are root CBVs.
 }
 
 // Dispatch dispatches compute work.
@@ -1090,13 +1118,58 @@ func (e *CommandEncoder) ensureDescriptorHeapsBound() {
 	}
 }
 
+// boundGroups are a pass's bind groups by group index (WebGPU keeps them
+// across pipeline changes; D3D12 drops all root arguments when the root
+// signature changes, and has none before the first pipeline).
+type boundGroups []boundGroup
+
+type boundGroup struct {
+	bg      *BindGroup
+	offsets []uint32
+}
+
+func (g *boundGroups) set(index uint32, bg *BindGroup, offsets []uint32) {
+	for uint32(len(*g)) <= index {
+		*g = append(*g, boundGroup{})
+	}
+	(*g)[index] = boundGroup{bg, append((*g)[index].offsets[:0], offsets...)}
+}
+
+// rebindGroups binds a pass's groups through a new root signature's
+// mappings.
+func (e *CommandEncoder) rebindGroups(groups boundGroups, isCompute bool, mappings []rootParamMapping) {
+	for i, g := range groups {
+		if g.bg != nil {
+			e.bindGroupToRootTables(uint32(i), g.bg, isCompute, mappings, g.offsets)
+		}
+	}
+}
+
 // bindGroupToRootTables binds a BindGroup's CBV/SRV/UAV descriptor table to root parameters.
 // Samplers are handled separately via the global sampler heap (bound in SetPipeline).
 // isCompute determines whether to use compute or graphics root descriptor tables.
 // groupMappings provides the actual root parameter indices.
-func (e *CommandEncoder) bindGroupToRootTables(bindGroupIndex uint32, bg *BindGroup, isCompute bool, groupMappings []rootParamMapping) {
-	// Use mapping if available; fall back to bindGroupIndex for backwards compatibility.
-	cbvIdx := int(bindGroupIndex)
+func (e *CommandEncoder) bindGroupToRootTables(bindGroupIndex uint32, bg *BindGroup, isCompute bool, groupMappings []rootParamMapping, offsets []uint32) {
+	// Dynamic uniform buffers: root CBVs at the binding's address plus
+	// the draw's offset (offsets is in ascending binding order).
+	if int(bindGroupIndex) < len(groupMappings) {
+		for i, root := range groupMappings[bindGroupIndex].dynamicCBVs {
+			if i >= len(bg.dynamicCBVs) {
+				break
+			}
+			va := bg.dynamicCBVs[i]
+			if i < len(offsets) {
+				va += uint64(offsets[i])
+			}
+			if isCompute {
+				e.cmdList.SetComputeRootConstantBufferView(uint32(root), va)
+			} else {
+				e.cmdList.SetGraphicsRootConstantBufferView(uint32(root), va)
+			}
+		}
+	}
+
+	cbvIdx := -1 // a group the pipeline's layout does not have
 	if int(bindGroupIndex) < len(groupMappings) {
 		cbvIdx = groupMappings[bindGroupIndex].cbvSrvUavIndex
 	}

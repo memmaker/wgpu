@@ -936,6 +936,30 @@ func (c *ID3D12GraphicsCommandList) SetGraphicsRootDescriptorTable(rootParameter
 	)
 }
 
+// SetGraphicsRootConstantBufferView sets a graphics root CBV parameter
+// to the buffer at the GPU virtual address bufferLocation.
+func (c *ID3D12GraphicsCommandList) SetGraphicsRootConstantBufferView(rootParameterIndex uint32, bufferLocation uint64) {
+	_, _, _ = syscall.Syscall(
+		c.vtbl.SetGraphicsRootConstantBufferView,
+		3,
+		uintptr(unsafe.Pointer(c)),
+		uintptr(rootParameterIndex),
+		uintptr(bufferLocation),
+	)
+}
+
+// SetComputeRootConstantBufferView is SetGraphicsRootConstantBufferView
+// for compute.
+func (c *ID3D12GraphicsCommandList) SetComputeRootConstantBufferView(rootParameterIndex uint32, bufferLocation uint64) {
+	_, _, _ = syscall.Syscall(
+		c.vtbl.SetComputeRootConstantBufferView,
+		3,
+		uintptr(unsafe.Pointer(c)),
+		uintptr(rootParameterIndex),
+		uintptr(bufferLocation),
+	)
+}
+
 // SetComputeRoot32BitConstant sets a compute root 32-bit constant.
 // rootParameterIndex specifies the root parameter index.
 // srcData is the 32-bit constant value.

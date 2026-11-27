@@ -780,3 +780,24 @@ func TestAlphaBlendFactor(t *testing.T) {
 		}
 	}
 }
+
+// TestBoundGroups: a pass keeps its groups and a copy of their offsets.
+func TestBoundGroups(t *testing.T) {
+	var g boundGroups
+	a, b := &BindGroup{}, &BindGroup{}
+	offs := []uint32{256}
+	g.set(1, a, offs)
+	offs[0] = 512 // the caller reuses its slice
+	g.set(0, b, nil)
+	if len(g) != 2 || g[0].bg != b || g[1].bg != a || len(g[1].offsets) != 1 || g[1].offsets[0] != 256 {
+		t.Errorf("groups %+v", g)
+	}
+}
+
+// TestDynamicBindings: the dynamic uniform buffers in offset order.
+func TestDynamicBindings(t *testing.T) {
+	l := &BindGroupLayout{entries: []BindGroupLayoutEntry{{Binding: 3, Dynamic: true}, {Binding: 1}, {Binding: 0, Dynamic: true}}}
+	if got := l.dynamicBindings(); len(got) != 2 || got[0] != 0 || got[1] != 3 {
+		t.Errorf("dynamicBindings %v, want [0 3]", got)
+	}
+}

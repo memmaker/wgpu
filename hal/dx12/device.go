@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"os"
 	"runtime"
+	"slices"
 	"sync"
 	"time"
 	"unsafe"
@@ -1781,6 +1782,7 @@ func (d *Device) CreateBindGroupLayout(desc *hal.BindGroupLayoutDescriptor) (hal
 			switch entry.Buffer.Type {
 			case gputypes.BufferBindingTypeUniform:
 				entries[i].Type = BindingTypeUniformBuffer
+				entries[i].Dynamic = entry.Buffer.HasDynamicOffset
 			case gputypes.BufferBindingTypeStorage:
 				entries[i].Type = BindingTypeStorageBuffer
 			case gputypes.BufferBindingTypeReadOnlyStorage:
@@ -1836,12 +1838,21 @@ func (d *Device) CreateBindGroup(desc *hal.BindGroupDescriptor) (hal.BindGroup, 
 	var viewEntries []gputypes.BindGroupEntry // CBV, SRV, UAV
 	var samplerPoolIndices []uint32           // global sampler pool indices
 
+	dynamic := layout.dynamicBindings()
+	bg.dynamicCBVs = make([]uint64, len(dynamic))
 	for _, entry := range desc.Entries {
 		switch res := entry.Resource.(type) {
 		case gputypes.SamplerBinding:
 			sampler := (*Sampler)(unsafe.Pointer(res.Sampler)) //nolint:govet // intentional: HAL handle → concrete type
 			samplerPoolIndices = append(samplerPoolIndices, sampler.samplerPoolSlot)
-		default: // BufferBinding, TextureViewBinding
+		case gputypes.BufferBinding:
+			if i, ok := slices.BinarySearch(dynamic, entry.Binding); ok { // a root CBV, not in the table
+				buf := (*Buffer)(unsafe.Pointer(res.Buffer)) //nolint:govet // intentional: HAL handle → concrete type
+				bg.dynamicCBVs[i] = buf.gpuVA + res.Offset
+				continue
+			}
+			viewEntries = append(viewEntries, entry)
+		default: // TextureViewBinding
 			viewEntries = append(viewEntries, entry)
 		}
 	}

@@ -9,6 +9,7 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"os"
+	"slices"
 	"unsafe"
 
 	"github.com/gogpu/gputypes"
@@ -62,6 +63,22 @@ type BindGroupLayoutEntry struct {
 	Type       BindingType
 	Visibility gputypes.ShaderStages
 	Count      uint32 // For arrays
+	// Dynamic: a uniform buffer bound at a per-draw offset. It is a root
+	// CBV (rootParamMapping.dynamicCBVs), not part of the group's table.
+	Dynamic bool
+}
+
+// dynamicBindings are the bindings of l's Dynamic entries, ascending: the
+// order of SetBindGroup's offsets.
+func (l *BindGroupLayout) dynamicBindings() []uint32 {
+	var b []uint32
+	for _, e := range l.entries {
+		if e.Dynamic {
+			b = append(b, e.Binding)
+		}
+	}
+	slices.Sort(b)
+	return b
 }
 
 // BindingType describes the type of resource binding.
@@ -102,6 +119,9 @@ func (l *BindGroupLayout) Entries() []BindGroupLayoutEntry {
 // Values are -1 when the group has no descriptors of that type.
 type rootParamMapping struct {
 	cbvSrvUavIndex int // root param index for CBV/SRV/UAV table, or -1
+	// dynamicCBVs are the root param indices of the group's dynamic
+	// uniform buffers, in BindGroupLayout.dynamicBindings order.
+	dynamicCBVs []int
 }
 
 // PipelineLayout implements hal.PipelineLayout for DirectX 12.
@@ -162,8 +182,11 @@ type BindGroup struct {
 	storageBuffers         []*Buffer
 	readOnlyStorageBuffers []*Buffer
 	uniformBuffers         []*Buffer
-	sampledTextures        []*TextureView
-	storageTextures        []*TextureView
+	// dynamicCBVs are the GPU addresses of the dynamic uniform buffers'
+	// bindings, in BindGroupLayout.dynamicBindings order.
+	dynamicCBVs     []uint64
+	sampledTextures []*TextureView
+	storageTextures []*TextureView
 }
 
 // Destroy releases the bind group resources and recycles descriptor heap slots.
@@ -261,13 +284,27 @@ func (d *Device) createRootSignatureFromLayouts(layouts []hal.BindGroupLayout) (
 			continue
 		}
 
+		// Dynamic uniform buffers: one root CBV each, so SetBindGroup can
+		// give the buffer's address plus the draw's offset.
+		for _, binding := range bgLayout.dynamicBindings() {
+			bindingMap[hlsl.ResourceBinding{Group: uint32(groupIdx), Binding: binding}] = hlsl.BindTarget{Space: 0, Register: bindCBV}
+			param := d3d12.D3D12_ROOT_PARAMETER{
+				ParameterType:    d3d12.D3D12_ROOT_PARAMETER_TYPE_CBV,
+				ShaderVisibility: d3d12.D3D12_SHADER_VISIBILITY_ALL,
+			}
+			(*d3d12.D3D12_ROOT_DESCRIPTOR)(unsafe.Pointer(&param.Union[0])).ShaderRegister = bindCBV
+			mapping.dynamicCBVs = append(mapping.dynamicCBVs, len(rootParams))
+			rootParams = append(rootParams, param)
+			bindCBV++
+		}
+
 		// Build CBV/SRV/UAV descriptor ranges for this group.
 		rangeBase := len(allRanges)
 
 		for _, entry := range bgLayout.entries {
 			rangeType, isSampler := bindingTypeToD3D12DescriptorRangeType(entry.Type)
-			if isSampler {
-				continue // Samplers handled separately below
+			if isSampler || entry.Dynamic {
+				continue // samplers are handled below, dynamic buffers above
 			}
 
 			// Assign register using per-type monotonic counter.
