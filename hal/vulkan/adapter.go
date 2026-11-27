@@ -33,6 +33,7 @@ func (a *Adapter) Open(_ gputypes.Features, _ gputypes.Limits) (hal.OpenDevice, 
 // family. Surface-qualified adapters use the constrained path so the queue
 // selected during the surface query is the same queue passed into Open.
 func (a *Adapter) open(requestedQueueFamily *uint32) (hal.OpenDevice, error) {
+	a.pickDepth24Formats()
 	// Find queue families
 	var queueFamilyCount uint32
 	vkGetPhysicalDeviceQueueFamilyProperties(a.instance, a.physicalDevice, &queueFamilyCount, nil)
@@ -249,6 +250,40 @@ func selectGraphicsQueueFamily(families []vk.QueueFamilyProperties, requested *u
 		}
 	}
 	return 0, fmt.Errorf("vulkan: no graphics queue family found")
+}
+
+// depth24Formats are the "24 bits or more" depth formats with the Vulkan
+// format taken when the 24-bit one is no depth attachment: Vulkan
+// guarantees one of each pair only (AMD has the 32-bit ones alone, and
+// a D24 image there has a stencil test that always passes).
+var depth24Formats = []struct {
+	format        gputypes.TextureFormat
+	d24, fallback vk.Format
+}{
+	{gputypes.TextureFormatDepth24Plus, vk.FormatX8D24UnormPack32, vk.FormatD32Sfloat},
+	{gputypes.TextureFormatDepth24PlusStencil8, vk.FormatD24UnormS8Uint, vk.FormatD32SfloatS8Uint},
+}
+
+// pickDepth24Formats points textureFormatMap's Depth24Plus formats at
+// what this adapter can render to.
+// ponytail: the map is the package's, so two open devices that differ
+// here would share the last one's choice; a per-device map when one
+// process drives two such GPUs.
+func (a *Adapter) pickDepth24Formats() {
+	for _, f := range depth24Formats {
+		var props vk.FormatProperties
+		a.instance.cmds.GetPhysicalDeviceFormatProperties(a.physicalDevice, f.d24, &props)
+		textureFormatMap[f.format] = depth24Format(props.OptimalTilingFeatures, f.d24, f.fallback)
+	}
+}
+
+// depth24Format is d24 where its features make it a depth attachment,
+// else fallback.
+func depth24Format(features vk.FormatFeatureFlags, d24, fallback vk.Format) vk.Format {
+	if features&vk.FormatFeatureFlags(vk.FormatFeatureDepthStencilAttachmentBit) != 0 {
+		return d24
+	}
+	return fallback
 }
 
 // TextureFormatCapabilities returns capabilities for a texture format.

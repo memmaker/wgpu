@@ -958,3 +958,15 @@ func TestBoolToVk(t *testing.T) {
 		})
 	}
 }
+
+// TestDepth24Format: the 24-bit format only where it is a depth
+// attachment (AMD has none, see depth24Formats).
+func TestDepth24Format(t *testing.T) {
+	att := vk.FormatFeatureFlags(vk.FormatFeatureDepthStencilAttachmentBit)
+	if got := depth24Format(att, vk.FormatD24UnormS8Uint, vk.FormatD32SfloatS8Uint); got != vk.FormatD24UnormS8Uint {
+		t.Errorf("supported: %v, want D24UnormS8Uint", got)
+	}
+	if got := depth24Format(0, vk.FormatD24UnormS8Uint, vk.FormatD32SfloatS8Uint); got != vk.FormatD32SfloatS8Uint {
+		t.Errorf("unsupported: %v, want D32SfloatS8Uint", got)
+	}
+}
