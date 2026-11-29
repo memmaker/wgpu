@@ -882,6 +882,7 @@ func (e *CommandEncoder) BeginRenderPass(desc *hal.RenderPassDescriptor) hal.Ren
 	rpe.encoder = e
 	rpe.desc = desc
 	rpe.pipeline = nil
+	rpe.groups = rpe.groups[:0] // pooled: the last pass's groups
 	rpe.indexFormat = 0
 	rpe.renderPass = 0
 	rpe.framebuffer = 0
@@ -1094,6 +1095,7 @@ func (e *CommandEncoder) BeginComputePass(desc *hal.ComputePassDescriptor) hal.C
 	cpe := computePassPool.Get().(*ComputePassEncoder)
 	cpe.encoder = e
 	cpe.pipeline = nil
+	cpe.groups = cpe.groups[:0] // pooled: the last pass's groups
 	cpe.timestampWrites = nil
 
 	// Write beginning-of-pass timestamp if requested.
@@ -1123,6 +1125,7 @@ type RenderPassEncoder struct {
 	encoder     *CommandEncoder
 	desc        *hal.RenderPassDescriptor
 	pipeline    *RenderPipeline
+	groups      boundGroups
 	indexFormat gputypes.IndexFormat
 	// For VkRenderPass-based rendering (not dynamic rendering)
 	renderPass  vk.RenderPass
@@ -1163,39 +1166,69 @@ func (e *RenderPassEncoder) End() {
 	renderPassPool.Put(e)
 }
 
-// SetPipeline sets the render pipeline.
+// SetPipeline sets the render pipeline. The pass's bind groups are bound
+// again through a new layout (and first bound here when they came before
+// any pipeline).
 func (e *RenderPassEncoder) SetPipeline(pipeline hal.RenderPipeline) {
 	p, ok := pipeline.(*RenderPipeline)
 	if !ok || e.encoder.active == 0 {
 		return
 	}
+	before := e.pipeline
 	e.pipeline = p
 	vkCmdBindPipeline(e.encoder.device.cmds, e.encoder.active, vk.PipelineBindPointGraphics, p.handle)
+	if before == nil || before.layout != p.layout {
+		e.groups.bindAll(e.encoder.device.cmds, e.encoder.active, vk.PipelineBindPointGraphics, p.layout)
+	}
 }
 
-// SetBindGroup sets a bind group.
+// SetBindGroup sets a bind group. WebGPU allows it before SetPipeline, but
+// vkCmdBindDescriptorSets needs the pipeline's layout: without a pipeline
+// the group waits for SetPipeline.
 func (e *RenderPassEncoder) SetBindGroup(index uint32, group hal.BindGroup, offsets []uint32) {
 	bg, ok := group.(*BindGroup)
 	if !ok || e.encoder.active == 0 {
 		return
 	}
-
-	var pOffsets *uint32
-	if len(offsets) > 0 {
-		pOffsets = &offsets[0]
+	e.groups.set(index, bg, offsets)
+	if e.pipeline != nil {
+		e.groups.bind(e.encoder.device.cmds, e.encoder.active, vk.PipelineBindPointGraphics, e.pipeline.layout, index)
 	}
+}
 
-	vkCmdBindDescriptorSets(
-		e.encoder.device.cmds,
-		e.encoder.active,
-		vk.PipelineBindPointGraphics,
-		e.pipeline.layout,
-		index,
-		1,
-		&bg.handle,
-		uint32(len(offsets)),
-		pOffsets,
-	)
+// boundGroups are a pass's bind groups by group index, kept so SetPipeline
+// can bind them (WebGPU keeps them across pipeline changes).
+type boundGroups []boundGroup
+
+type boundGroup struct {
+	bg      *BindGroup
+	offsets []uint32
+}
+
+func (g *boundGroups) set(index uint32, bg *BindGroup, offsets []uint32) {
+	for uint32(len(*g)) <= index {
+		*g = append(*g, boundGroup{})
+	}
+	(*g)[index] = boundGroup{bg, append((*g)[index].offsets[:0], offsets...)}
+}
+
+// bindAll binds every set group through layout into cb.
+func (g boundGroups) bindAll(cmds *vk.Commands, cb vk.CommandBuffer, point vk.PipelineBindPoint, layout vk.PipelineLayout) {
+	for i := range g {
+		if g[i].bg != nil {
+			g.bind(cmds, cb, point, layout, uint32(i))
+		}
+	}
+}
+
+// bind binds group index through layout into cb.
+func (g boundGroups) bind(cmds *vk.Commands, cb vk.CommandBuffer, point vk.PipelineBindPoint, layout vk.PipelineLayout, index uint32) {
+	b := g[index]
+	var pOffsets *uint32
+	if len(b.offsets) > 0 {
+		pOffsets = &b.offsets[0]
+	}
+	vkCmdBindDescriptorSets(cmds, cb, point, layout, index, 1, &b.bg.handle, uint32(len(b.offsets)), pOffsets)
 }
 
 // SetVertexBuffer sets a vertex buffer.
@@ -1447,6 +1480,7 @@ func (e *RenderPassEncoder) ExecuteBundle(bundle hal.RenderBundle) {
 type ComputePassEncoder struct {
 	encoder         *CommandEncoder
 	pipeline        *ComputePipeline
+	groups          boundGroups
 	timestampWrites *hal.ComputePassTimestampWrites
 }
 
@@ -1504,40 +1538,32 @@ func (e *ComputePassEncoder) End() {
 	computePassPool.Put(e)
 }
 
-// SetPipeline sets the compute pipeline.
+// SetPipeline sets the compute pipeline (bind groups: as
+// RenderPassEncoder.SetPipeline).
 func (e *ComputePassEncoder) SetPipeline(pipeline hal.ComputePipeline) {
 	p, ok := pipeline.(*ComputePipeline)
 	if !ok || e.encoder.active == 0 {
 		return
 	}
+	before := e.pipeline
 	e.pipeline = p
-
 	vkCmdBindPipeline(e.encoder.device.cmds, e.encoder.active, vk.PipelineBindPointCompute, p.handle)
+	if before == nil || before.layout != p.layout {
+		e.groups.bindAll(e.encoder.device.cmds, e.encoder.active, vk.PipelineBindPointCompute, p.layout)
+	}
 }
 
-// SetBindGroup sets a bind group.
+// SetBindGroup sets a bind group (as RenderPassEncoder.SetBindGroup; before
+// the pipeline it used to be dropped).
 func (e *ComputePassEncoder) SetBindGroup(index uint32, group hal.BindGroup, offsets []uint32) {
 	bg, ok := group.(*BindGroup)
-	if !ok || e.encoder.active == 0 || e.pipeline == nil {
+	if !ok || e.encoder.active == 0 {
 		return
 	}
-
-	var pOffsets *uint32
-	if len(offsets) > 0 {
-		pOffsets = &offsets[0]
+	e.groups.set(index, bg, offsets)
+	if e.pipeline != nil {
+		e.groups.bind(e.encoder.device.cmds, e.encoder.active, vk.PipelineBindPointCompute, e.pipeline.layout, index)
 	}
-
-	vkCmdBindDescriptorSets(
-		e.encoder.device.cmds,
-		e.encoder.active,
-		vk.PipelineBindPointCompute,
-		e.pipeline.layout,
-		index,
-		1,
-		&bg.handle,
-		uint32(len(offsets)),
-		pOffsets,
-	)
 }
 
 // Dispatch dispatches compute work.

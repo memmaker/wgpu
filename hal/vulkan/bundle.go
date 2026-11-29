@@ -33,10 +33,12 @@ type RenderBundleEncoder struct {
 	pool          vk.CommandPool
 	commandBuffer vk.CommandBuffer
 	pipeline      *RenderPipeline
+	groups        boundGroups
 	finished      bool
 }
 
-// SetPipeline sets the active render pipeline.
+// SetPipeline sets the active render pipeline (bind groups: as
+// RenderPassEncoder.SetPipeline).
 func (e *RenderBundleEncoder) SetPipeline(pipeline hal.RenderPipeline) {
 	if e.finished {
 		return
@@ -45,35 +47,28 @@ func (e *RenderBundleEncoder) SetPipeline(pipeline hal.RenderPipeline) {
 	if !ok || vkPipeline == nil {
 		return
 	}
+	before := e.pipeline
 	e.pipeline = vkPipeline
 	e.device.cmds.CmdBindPipeline(e.commandBuffer, vk.PipelineBindPointGraphics, vkPipeline.handle)
+	if before == nil || before.layout != vkPipeline.layout {
+		e.groups.bindAll(e.device.cmds, e.commandBuffer, vk.PipelineBindPointGraphics, vkPipeline.layout)
+	}
 }
 
-// SetBindGroup sets a bind group for the given index.
+// SetBindGroup sets a bind group for the given index (as
+// RenderPassEncoder.SetBindGroup; before the pipeline it used to be dropped).
 func (e *RenderBundleEncoder) SetBindGroup(index uint32, group hal.BindGroup, offsets []uint32) {
-	if e.finished || e.pipeline == nil {
+	if e.finished {
 		return
 	}
 	vkGroup, ok := group.(*BindGroup)
 	if !ok || vkGroup == nil {
 		return
 	}
-
-	var pOffsets *uint32
-	if len(offsets) > 0 {
-		pOffsets = &offsets[0]
+	e.groups.set(index, vkGroup, offsets)
+	if e.pipeline != nil {
+		e.groups.bind(e.device.cmds, e.commandBuffer, vk.PipelineBindPointGraphics, e.pipeline.layout, index)
 	}
-
-	e.device.cmds.CmdBindDescriptorSets(
-		e.commandBuffer,
-		vk.PipelineBindPointGraphics,
-		e.pipeline.layout,
-		index,
-		1,
-		&vkGroup.handle,
-		uint32(len(offsets)),
-		pOffsets,
-	)
 }
 
 // SetVertexBuffer sets a vertex buffer for the given slot.
