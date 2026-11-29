@@ -51,7 +51,7 @@ func (e *RenderBundleEncoder) SetPipeline(pipeline hal.RenderPipeline) {
 	e.pipeline = vkPipeline
 	e.device.cmds.CmdBindPipeline(e.commandBuffer, vk.PipelineBindPointGraphics, vkPipeline.handle)
 	if before == nil || before.layout != vkPipeline.layout {
-		e.groups.bindAll(e.device.cmds, e.commandBuffer, vk.PipelineBindPointGraphics, vkPipeline.layout)
+		e.groups.bindAll(e.device.cmds, e.commandBuffer, vk.PipelineBindPointGraphics, vkPipeline.layout, vkPipeline.sets)
 	}
 }
 
@@ -67,7 +67,7 @@ func (e *RenderBundleEncoder) SetBindGroup(index uint32, group hal.BindGroup, of
 	}
 	e.groups.set(index, vkGroup, offsets)
 	if e.pipeline != nil {
-		e.groups.bind(e.device.cmds, e.commandBuffer, vk.PipelineBindPointGraphics, e.pipeline.layout, index)
+		e.groups.bind(e.device.cmds, e.commandBuffer, vk.PipelineBindPointGraphics, e.pipeline.layout, e.pipeline.sets, index)
 	}
 }
 

@@ -1166,9 +1166,9 @@ func (e *RenderPassEncoder) End() {
 	renderPassPool.Put(e)
 }
 
-// SetPipeline sets the render pipeline. The pass's bind groups are bound
-// again through a new layout (and first bound here when they came before
-// any pipeline).
+// SetPipeline sets the render pipeline. The pass's bind groups the new
+// layout takes are bound again through it (and first bound here when they
+// came before any pipeline, or before one that takes them).
 func (e *RenderPassEncoder) SetPipeline(pipeline hal.RenderPipeline) {
 	p, ok := pipeline.(*RenderPipeline)
 	if !ok || e.encoder.active == 0 {
@@ -1178,13 +1178,13 @@ func (e *RenderPassEncoder) SetPipeline(pipeline hal.RenderPipeline) {
 	e.pipeline = p
 	vkCmdBindPipeline(e.encoder.device.cmds, e.encoder.active, vk.PipelineBindPointGraphics, p.handle)
 	if before == nil || before.layout != p.layout {
-		e.groups.bindAll(e.encoder.device.cmds, e.encoder.active, vk.PipelineBindPointGraphics, p.layout)
+		e.groups.bindAll(e.encoder.device.cmds, e.encoder.active, vk.PipelineBindPointGraphics, p.layout, p.sets)
 	}
 }
 
 // SetBindGroup sets a bind group. WebGPU allows it before SetPipeline, but
-// vkCmdBindDescriptorSets needs the pipeline's layout: without a pipeline
-// the group waits for SetPipeline.
+// vkCmdBindDescriptorSets needs a pipeline layout that takes the group:
+// until one is set the group waits (boundGroups.bind).
 func (e *RenderPassEncoder) SetBindGroup(index uint32, group hal.BindGroup, offsets []uint32) {
 	bg, ok := group.(*BindGroup)
 	if !ok || e.encoder.active == 0 {
@@ -1192,7 +1192,7 @@ func (e *RenderPassEncoder) SetBindGroup(index uint32, group hal.BindGroup, offs
 	}
 	e.groups.set(index, bg, offsets)
 	if e.pipeline != nil {
-		e.groups.bind(e.encoder.device.cmds, e.encoder.active, vk.PipelineBindPointGraphics, e.pipeline.layout, index)
+		e.groups.bind(e.encoder.device.cmds, e.encoder.active, vk.PipelineBindPointGraphics, e.pipeline.layout, e.pipeline.sets, index)
 	}
 }
 
@@ -1212,17 +1212,29 @@ func (g *boundGroups) set(index uint32, bg *BindGroup, offsets []uint32) {
 	(*g)[index] = boundGroup{bg, append((*g)[index].offsets[:0], offsets...)}
 }
 
-// bindAll binds every set group through layout into cb.
-func (g boundGroups) bindAll(cmds *vk.Commands, cb vk.CommandBuffer, point vk.PipelineBindPoint, layout vk.PipelineLayout) {
+// bindAll binds every set group that layout (with set layouts sets) can
+// take into cb.
+func (g boundGroups) bindAll(cmds *vk.Commands, cb vk.CommandBuffer, point vk.PipelineBindPoint, layout vk.PipelineLayout, sets []setLayoutKey) {
 	for i := range g {
-		if g[i].bg != nil {
-			g.bind(cmds, cb, point, layout, uint32(i))
-		}
+		g.bind(cmds, cb, point, layout, sets, uint32(i))
 	}
 }
 
-// bind binds group index through layout into cb.
-func (g boundGroups) bind(cmds *vk.Commands, cb vk.CommandBuffer, point vk.PipelineBindPoint, layout vk.PipelineLayout, index uint32) {
+// takes reports whether a pipeline layout with set layouts sets takes the
+// group at index.
+func (g boundGroups) takes(sets []setLayoutKey, index uint32) bool {
+	return index < uint32(len(g)) && g[index].bg != nil && index < uint32(len(sets)) && sets[index] == g[index].bg.layout
+}
+
+// bind binds group index through layout into cb when the layout has the
+// group's set layout at index. Like wgpu-core's binder, a group the
+// pipeline does not take waits for one that does: binding it through a
+// layout without that set (or with another) is undefined behavior, and
+// drivers drop draws for it.
+func (g boundGroups) bind(cmds *vk.Commands, cb vk.CommandBuffer, point vk.PipelineBindPoint, layout vk.PipelineLayout, sets []setLayoutKey, index uint32) {
+	if !g.takes(sets, index) {
+		return
+	}
 	b := g[index]
 	var pOffsets *uint32
 	if len(b.offsets) > 0 {
@@ -1549,7 +1561,7 @@ func (e *ComputePassEncoder) SetPipeline(pipeline hal.ComputePipeline) {
 	e.pipeline = p
 	vkCmdBindPipeline(e.encoder.device.cmds, e.encoder.active, vk.PipelineBindPointCompute, p.handle)
 	if before == nil || before.layout != p.layout {
-		e.groups.bindAll(e.encoder.device.cmds, e.encoder.active, vk.PipelineBindPointCompute, p.layout)
+		e.groups.bindAll(e.encoder.device.cmds, e.encoder.active, vk.PipelineBindPointCompute, p.layout, p.sets)
 	}
 }
 
@@ -1562,7 +1574,7 @@ func (e *ComputePassEncoder) SetBindGroup(index uint32, group hal.BindGroup, off
 	}
 	e.groups.set(index, bg, offsets)
 	if e.pipeline != nil {
-		e.groups.bind(e.encoder.device.cmds, e.encoder.active, vk.PipelineBindPointCompute, e.pipeline.layout, index)
+		e.groups.bind(e.encoder.device.cmds, e.encoder.active, vk.PipelineBindPointCompute, e.pipeline.layout, e.pipeline.sets, index)
 	}
 }
 

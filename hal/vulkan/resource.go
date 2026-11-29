@@ -6,6 +6,10 @@
 package vulkan
 
 import (
+	"cmp"
+	"fmt"
+	"slices"
+
 	"github.com/gogpu/gputypes"
 	"github.com/gogpu/wgpu/hal/vulkan/memory"
 	"github.com/gogpu/wgpu/hal/vulkan/vk"
@@ -159,6 +163,7 @@ func (m *ShaderModule) Handle() vk.ShaderModule {
 // BindGroupLayout implements hal.BindGroupLayout for Vulkan.
 type BindGroupLayout struct {
 	handle       vk.DescriptorSetLayout
+	key          setLayoutKey                 // its definition: compatible layouts share it
 	counts       DescriptorCounts             // Descriptor counts for pool allocation
 	bindingTypes map[uint32]vk.DescriptorType // Descriptor type per binding index
 	device       *Device
@@ -184,6 +189,9 @@ func (l *BindGroupLayout) Counts() DescriptorCounts {
 // BindGroup implements hal.BindGroup for Vulkan.
 type BindGroup struct {
 	handle vk.DescriptorSet
+	// layout is its set layout: a pass binds the group only through a
+	// pipeline layout with this set layout at the group's index.
+	layout setLayoutKey
 	pool   *DescriptorPool // Reference to the pool for freeing
 	device *Device
 }
@@ -203,6 +211,7 @@ func (g *BindGroup) Handle() vk.DescriptorSet {
 // PipelineLayout implements hal.PipelineLayout for Vulkan.
 type PipelineLayout struct {
 	handle vk.PipelineLayout
+	sets   []setLayoutKey // by group index
 	device *Device
 }
 
@@ -222,6 +231,7 @@ func (l *PipelineLayout) Handle() vk.PipelineLayout {
 type RenderPipeline struct {
 	handle vk.Pipeline
 	layout vk.PipelineLayout
+	sets   []setLayoutKey // the layout's, by group index
 	device *Device
 }
 
@@ -236,6 +246,7 @@ func (p *RenderPipeline) Destroy() {
 type ComputePipeline struct {
 	handle vk.Pipeline
 	layout vk.PipelineLayout
+	sets   []setLayoutKey // the layout's, by group index
 	device *Device
 }
 
@@ -263,4 +274,21 @@ func (f *Fence) Destroy() {
 // Handle returns the VkFence handle.
 func (f *Fence) Handle() vk.Fence {
 	return f.handle
+}
+
+// setLayoutKey is a descriptor set layout's definition: its bindings'
+// numbers, types, counts and stages in binding order. Vulkan binds a set
+// through a pipeline layout whose set layout at that index is "identically
+// defined" (VkSpec: Pipeline Layout Compatibility), not necessarily the
+// same handle.
+type setLayoutKey string
+
+func setLayoutKeyOf(bindings []vk.DescriptorSetLayoutBinding) setLayoutKey {
+	b := slices.Clone(bindings)
+	slices.SortFunc(b, func(x, y vk.DescriptorSetLayoutBinding) int { return cmp.Compare(x.Binding, y.Binding) })
+	var k []byte
+	for _, e := range b {
+		k = fmt.Appendf(k, "%d:%d:%d:%d;", e.Binding, e.DescriptorType, e.DescriptorCount, e.StageFlags)
+	}
+	return setLayoutKey(k)
 }

@@ -34,12 +34,14 @@ func (d *Device) CreateRenderPipeline(desc *hal.RenderPipelineDescriptor) (hal.R
 
 	// Get pipeline layout
 	var pipelineLayout vk.PipelineLayout
+	var sets []setLayoutKey
 	if desc.Layout != nil {
 		vkLayout, ok := desc.Layout.(*PipelineLayout)
 		if !ok || vkLayout == nil {
 			return nil, fmt.Errorf("vulkan: invalid pipeline layout")
 		}
 		pipelineLayout = vkLayout.handle
+		sets = vkLayout.sets
 	}
 
 	// Build shader stages
@@ -348,6 +350,7 @@ func (d *Device) CreateRenderPipeline(desc *hal.RenderPipelineDescriptor) (hal.R
 	rp := &RenderPipeline{
 		handle: pipeline,
 		layout: pipelineLayout,
+		sets:   sets,
 		device: d,
 	}
 	if desc.Label != "" {
@@ -396,12 +399,14 @@ func (d *Device) CreateComputePipeline(desc *hal.ComputePipelineDescriptor) (hal
 
 	// Get pipeline layout
 	var pipelineLayout vk.PipelineLayout
+	var sets []setLayoutKey
 	if desc.Layout != nil {
 		vkLayout, ok := desc.Layout.(*PipelineLayout)
 		if !ok || vkLayout == nil {
 			return nil, fmt.Errorf("vulkan: invalid pipeline layout")
 		}
 		pipelineLayout = vkLayout.handle
+		sets = vkLayout.sets
 	}
 
 	// Get compute shader module
@@ -448,6 +453,7 @@ func (d *Device) CreateComputePipeline(desc *hal.ComputePipelineDescriptor) (hal
 	cp := &ComputePipeline{
 		handle: pipeline,
 		layout: pipelineLayout,
+		sets:   sets,
 		device: d,
 	}
 	if desc.Label != "" {

@@ -1003,6 +1003,7 @@ func (d *Device) CreateBindGroupLayout(desc *hal.BindGroupLayoutDescriptor) (hal
 
 	bgl := &BindGroupLayout{
 		handle:       layout,
+		key:          setLayoutKeyOf(bindings),
 		counts:       counts,
 		bindingTypes: bindingTypes,
 		device:       d,
@@ -1062,6 +1063,7 @@ func (d *Device) CreateBindGroup(desc *hal.BindGroupDescriptor) (hal.BindGroup, 
 
 	return &BindGroup{
 		handle: set,
+		layout: vkLayout.key,
 		pool:   pool,
 		device: d,
 	}, nil
@@ -1162,12 +1164,14 @@ func (d *Device) CreatePipelineLayout(desc *hal.PipelineLayoutDescriptor) (hal.P
 
 	// Convert bind group layouts to descriptor set layouts
 	setLayouts := make([]vk.DescriptorSetLayout, 0, len(desc.BindGroupLayouts))
+	setKeys := make([]setLayoutKey, 0, len(desc.BindGroupLayouts))
 	for _, layout := range desc.BindGroupLayouts {
 		vkLayout, ok := layout.(*BindGroupLayout)
 		if !ok || vkLayout == nil {
 			return nil, fmt.Errorf("vulkan: invalid bind group layout")
 		}
 		setLayouts = append(setLayouts, vkLayout.handle)
+		setKeys = append(setKeys, vkLayout.key)
 	}
 
 	// Convert push constant ranges
@@ -1202,6 +1206,7 @@ func (d *Device) CreatePipelineLayout(desc *hal.PipelineLayoutDescriptor) (hal.P
 
 	pl := &PipelineLayout{
 		handle: layout,
+		sets:   setKeys,
 		device: d,
 	}
 	if desc.Label != "" {
