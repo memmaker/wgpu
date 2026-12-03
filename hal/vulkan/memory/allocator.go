@@ -24,10 +24,6 @@ type AllocatorConfig struct {
 	// get their own VkDeviceMemory instead of suballocation.
 	// Default: 32MB.
 	DedicatedThreshold uint64
-
-	// MaxBlocksPerHeap limits memory blocks per heap.
-	// Default: 8 (512MB per heap with 64MB blocks).
-	MaxBlocksPerHeap int
 }
 
 // DefaultConfig returns sensible default configuration.
@@ -36,7 +32,6 @@ func DefaultConfig() AllocatorConfig {
 		BlockSize:          64 << 20, // 64 MB
 		MinAllocationSize:  256,      // 256 bytes (Vulkan min alignment)
 		DedicatedThreshold: 32 << 20, // 32 MB
-		MaxBlocksPerHeap:   8,
 	}
 }
 
@@ -45,7 +40,6 @@ type MemoryPool struct {
 	memoryTypeIndex uint32
 	blockSize       uint64
 	minAllocSize    uint64
-	maxBlocks       int
 
 	// blocks holds all allocated Vulkan memory blocks.
 	blocks []*poolBlock
@@ -164,7 +158,6 @@ func NewGpuAllocator(device vk.Device, cmds *vk.Commands, props DeviceMemoryProp
 			memoryTypeIndex: uint32(i),
 			blockSize:       config.BlockSize,
 			minAllocSize:    config.MinAllocationSize,
-			maxBlocks:       config.MaxBlocksPerHeap,
 			blocks:          make([]*poolBlock, 0),
 		}
 	}
@@ -282,11 +275,9 @@ func (a *GpuAllocator) allocPooled(size uint64, memTypeIndex uint32) (*MemoryBlo
 		}
 	}
 
-	// Need to allocate a new block
-	if len(pool.blocks) >= pool.maxBlocks {
-		// Too many blocks, try dedicated allocation
-		return a.allocDedicated(size, memTypeIndex)
-	}
+	// Need to allocate a new block. The number of blocks has no cap: one
+	// made every later allocation a dedicated one, and a device takes few
+	// of those (maxMemoryAllocationCount: 4096 on Windows drivers).
 
 	// Allocate new Vulkan memory block
 	memory, err := a.vulkanAllocate(pool.blockSize, memTypeIndex)
