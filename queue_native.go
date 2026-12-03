@@ -196,6 +196,7 @@ func (q *Queue) postSubmit(subIdx uint64, commandBuffers []*CommandBuffer) {
 	for _, cb := range commandBuffers {
 		if cb != nil && len(cb.trackedRefs) > 0 {
 			allRefs = append(allRefs, cb.trackedRefs...)
+			recycleRefs(cb.trackedRefs)
 			cb.trackedRefs = nil
 		}
 	}

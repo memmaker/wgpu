@@ -856,7 +856,7 @@ func (d *Device) CreateCommandEncoder(desc *CommandEncoderDescriptor) (*CommandE
 			core:        coreEncoder,
 			device:      d,
 			halEncoder:  halEnc,
-			trackedRefs: make([]*core.ResourceRef, 0, 64),
+			trackedRefs: *refLists.Get().(*[]*core.ResourceRef),
 		}, nil
 	}
 

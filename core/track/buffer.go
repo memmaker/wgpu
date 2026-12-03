@@ -3,6 +3,8 @@
 package track
 
 import (
+	"sync"
+
 	"github.com/gogpu/gputypes"
 	"github.com/gogpu/wgpu/hal"
 )
@@ -218,12 +220,27 @@ type BufferUsageScope struct {
 	metadata ResourceMetadata
 }
 
-// NewBufferUsageScope creates a new usage scope.
-func NewBufferUsageScope() *BufferUsageScope {
+// bufferScopes holds released scopes for reuse: their vectors reach up to the
+// highest buffer index in use, too much to grow anew per command buffer.
+//
+// Reference: wgpu-core track/mod.rs UsageScopePool
+var bufferScopes = sync.Pool{New: func() any {
 	return &BufferUsageScope{
 		states:   make([]BufferState, 0, 32),
 		metadata: NewResourceMetadata(),
 	}
+}}
+
+// NewBufferUsageScope returns an empty usage scope, reusing a released one.
+func NewBufferUsageScope() *BufferUsageScope {
+	return bufferScopes.Get().(*BufferUsageScope)
+}
+
+// Release clears the scope and gives it back for reuse. The caller must not
+// use it afterwards.
+func (s *BufferUsageScope) Release() {
+	s.Clear()
+	bufferScopes.Put(s)
 }
 
 // SetUsage sets the usage for a buffer in this scope.
@@ -280,8 +297,8 @@ func (s *BufferUsageScope) Clear() {
 
 // ensureSize grows the state vector if needed.
 func (s *BufferUsageScope) ensureSize(size int) {
-	for len(s.states) < size {
-		s.states = append(s.states, BufferState{})
+	if n := size - len(s.states); n > 0 {
+		s.states = append(s.states, make([]BufferState, n)...)
 	}
 }
 
@@ -349,8 +366,8 @@ func NewResourceMetadata() ResourceMetadata {
 
 // SetOwned marks a resource as owned/not owned.
 func (m *ResourceMetadata) SetOwned(index TrackerIndex, owned bool) {
-	for int(index) >= len(m.owned) {
-		m.owned = append(m.owned, false)
+	if n := int(index) + 1 - len(m.owned); n > 0 {
+		m.owned = append(m.owned, make([]bool, n)...)
 	}
 
 	wasOwned := m.owned[index]
@@ -379,8 +396,6 @@ func (m *ResourceMetadata) Count() int {
 
 // Clear resets the metadata.
 func (m *ResourceMetadata) Clear() {
-	for i := range m.owned {
-		m.owned[i] = false
-	}
+	clear(m.owned)
 	m.count = 0
 }

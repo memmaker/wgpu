@@ -4,6 +4,7 @@ package track
 
 import (
 	"fmt"
+	"sync"
 
 	"github.com/gogpu/gputypes"
 	"github.com/gogpu/wgpu/hal"
@@ -281,12 +282,24 @@ type TextureUsageScope struct {
 	metadata ResourceMetadata
 }
 
-// NewTextureUsageScope creates a new usage scope.
-func NewTextureUsageScope() *TextureUsageScope {
+// textureScopes holds released scopes for reuse (see bufferScopes).
+var textureScopes = sync.Pool{New: func() any {
 	return &TextureUsageScope{
 		states:   make([]TextureState, 0, 32),
 		metadata: NewResourceMetadata(),
 	}
+}}
+
+// NewTextureUsageScope returns an empty usage scope, reusing a released one.
+func NewTextureUsageScope() *TextureUsageScope {
+	return textureScopes.Get().(*TextureUsageScope)
+}
+
+// Release clears the scope and gives it back for reuse. The caller must not
+// use it afterwards.
+func (s *TextureUsageScope) Release() {
+	s.Clear()
+	textureScopes.Put(s)
 }
 
 // SetUsage sets the usage for a texture in this scope.
@@ -393,8 +406,8 @@ func (s *TextureUsageScope) Clear() {
 
 // ensureSize grows the state vector if needed.
 func (s *TextureUsageScope) ensureSize(size int) {
-	for len(s.states) < size {
-		s.states = append(s.states, TextureState{})
+	if n := size - len(s.states); n > 0 {
+		s.states = append(s.states, make([]TextureState, n)...)
 	}
 }
 

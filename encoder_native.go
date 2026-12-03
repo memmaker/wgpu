@@ -4,6 +4,7 @@ package wgpu
 
 import (
 	"fmt"
+	"sync"
 
 	"github.com/gogpu/gputypes"
 	"github.com/gogpu/wgpu/core"
@@ -917,7 +918,23 @@ func (cb *CommandBuffer) Release() {
 	cb.dropUsedSets()
 }
 
-// dropUsedSets releases the encode-time validation sets. usedBuffers,
+// refLists holds emptied trackedRefs lists for reuse: a frame's render pass
+// tracks thousands of refs.
+var refLists = sync.Pool{New: func() any {
+	refs := make([]*core.ResourceRef, 0, 64)
+	return &refs
+}}
+
+// recycleRefs gives a trackedRefs list back for reuse. Its refs must have been
+// dropped or handed on.
+func recycleRefs(refs []*core.ResourceRef) {
+	clear(refs)
+	refs = refs[:0]
+	refLists.Put(&refs)
+}
+
+// dropUsedSets releases the encode-time validation sets and gives the usage
+// scopes back for reuse. usedBuffers,
 // usedTextures and usedBindGroups exist only for
 // validateCommandBufferForSubmit; once a command buffer is spent — submitted
 // or released — they are hard references pinning every resource the frame
@@ -926,6 +943,9 @@ func (cb *CommandBuffer) dropUsedSets() {
 	cb.usedBuffers = nil
 	cb.usedTextures = nil
 	cb.usedBindGroups = nil
+	if cb.core != nil {
+		cb.core.ReleaseScopes()
+	}
 }
 
 // halBufferList returns all HAL command buffers in submission order.

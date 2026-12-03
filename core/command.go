@@ -974,6 +974,7 @@ func (e *CoreCommandEncoder) populateTextureScope(desc *RenderPassDescriptor, ra
 
 	// The pass's own usage scope: its attachments must not conflict.
 	pass := passTextures{scope: track.NewTextureUsageScope()}
+	defer pass.scope.Release()
 
 	// Track color attachments and their resolve targets as COLOR_TARGET.
 	for i := range desc.ColorAttachments {
@@ -1610,6 +1611,24 @@ func (cb *CoreCommandBuffer) BufferScope() *track.BufferUsageScope {
 		return nil
 	}
 	return cb.mutable.bufferScope
+}
+
+// ReleaseScopes gives the usage scopes back for reuse once the command buffer
+// is spent (merged by its submit, or released). TextureScope and BufferScope
+// return nil afterwards.
+func (cb *CoreCommandBuffer) ReleaseScopes() {
+	m := cb.mutable
+	if m == nil {
+		return
+	}
+	if m.textureScope != nil {
+		m.textureScope.Release()
+		m.textureScope = nil
+	}
+	if m.bufferScope != nil {
+		m.bufferScope.Release()
+		m.bufferScope = nil
+	}
 }
 
 // =============================================================================
