@@ -287,6 +287,25 @@ func primitiveTopologyToMTL(topology gputypes.PrimitiveTopology) MTLPrimitiveTyp
 	}
 }
 
+// colorWriteMaskToMTL converts a WebGPU color write mask, whose bits are in
+// the opposite order.
+func colorWriteMaskToMTL(mask gputypes.ColorWriteMask) MTLColorWriteMask {
+	var m MTLColorWriteMask
+	if mask&gputypes.ColorWriteMaskRed != 0 {
+		m |= MTLColorWriteMaskRed
+	}
+	if mask&gputypes.ColorWriteMaskGreen != 0 {
+		m |= MTLColorWriteMaskGreen
+	}
+	if mask&gputypes.ColorWriteMaskBlue != 0 {
+		m |= MTLColorWriteMaskBlue
+	}
+	if mask&gputypes.ColorWriteMaskAlpha != 0 {
+		m |= MTLColorWriteMaskAlpha
+	}
+	return m
+}
+
 // blendFactorToMTL converts WebGPU blend factor to Metal blend factor.
 func blendFactorToMTL(factor gputypes.BlendFactor) MTLBlendFactor {
 	switch factor {

@@ -617,3 +617,18 @@ func TestVertexStepModeToMTL(t *testing.T) {
 		})
 	}
 }
+
+func TestColorWriteMaskToMTL(t *testing.T) {
+	for mask, want := range map[gputypes.ColorWriteMask]MTLColorWriteMask{
+		gputypes.ColorWriteMaskNone:  MTLColorWriteMaskNone,
+		gputypes.ColorWriteMaskRed:   MTLColorWriteMaskRed,
+		gputypes.ColorWriteMaskGreen: MTLColorWriteMaskGreen,
+		gputypes.ColorWriteMaskBlue:  MTLColorWriteMaskBlue,
+		gputypes.ColorWriteMaskAlpha: MTLColorWriteMaskAlpha,
+		gputypes.ColorWriteMaskAll:   MTLColorWriteMaskAll,
+	} {
+		if got := colorWriteMaskToMTL(mask); got != want {
+			t.Errorf("mask %#x: got %#x, want %#x", mask, got, want)
+		}
+	}
+}
