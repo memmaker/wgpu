@@ -35,9 +35,13 @@ type Queue struct {
 	// This matches Rust wgpu-hal's Fence.completed_value pattern.
 	completedIndex atomic.Uint64
 
-	// frameSemaphore limits CPU-ahead-of-GPU frames. Each Submit consumes a
+	// frameSemaphore limits CPU-ahead-of-GPU frames. Each Present consumes a
 	// slot from the buffered channel; the GPU's addCompletedHandler callback
-	// returns the slot when the command buffer finishes execution.
+	// returns the slot when the present's command buffer finishes execution
+	// (a queue's command buffers complete in order: the frame's work is done).
+	// Per frame, not per Submit: a frame of several submits would otherwise
+	// wait inside itself on its own earlier submits, and the CPU could never
+	// run a frame ahead of the GPU.
 	// nil if block support is unavailable (graceful degradation).
 	frameSemaphore chan struct{}
 }
@@ -45,18 +49,8 @@ type Queue struct {
 // Submit submits command buffers to the GPU.
 // Returns a monotonically increasing submission index for tracking completion.
 //
-// Frame throttling: when frameSemaphore is initialized, Submit blocks until a
-// frame slot is available (at most maxFramesInFlight frames in-flight). A
-// completion handler on the last command buffer signals the semaphore when the
-// GPU finishes, releasing the slot for the next frame. This prevents unbounded
-// memory growth from queued command buffers and avoids drawable pool exhaustion.
+// Frame throttling is Present's (frameSemaphore).
 func (q *Queue) Submit(commandBuffers []hal.CommandBuffer) (uint64, error) {
-	// Acquire a frame slot — blocks if maxFramesInFlight frames are in-flight.
-	// This is the CPU-side throttle point.
-	if q.frameSemaphore != nil {
-		<-q.frameSemaphore
-	}
-
 	hal.Logger().Debug("metal: Submit",
 		"buffers", len(commandBuffers),
 	)
@@ -80,22 +74,10 @@ func (q *Queue) Submit(commandBuffers []hal.CommandBuffer) (uint64, error) {
 			// Uses addCompletedHandler to atomically store the submission index
 			// when the GPU finishes, matching Rust wgpu-hal Fence.completed_value.
 			q.registerSubmissionCompletionHandler(cb.raw, subIdx)
-
-			// Release frame semaphore slot for CPU-ahead throttling.
-			if q.frameSemaphore != nil {
-				q.registerFrameCompletionHandler(cb.raw)
-				hal.Logger().Debug("metal: frame completion handler registered")
-			}
 		}
 
 		// Commit the command buffer
 		_ = MsgSend(cb.raw, Sel("commit"))
-	}
-
-	// If there were no valid command buffers but we acquired a semaphore slot,
-	// release it immediately to avoid deadlock.
-	if lastIdx < 0 && q.frameSemaphore != nil {
-		q.frameSemaphore <- struct{}{}
 	}
 
 	return subIdx, nil
@@ -434,6 +416,13 @@ func (q *Queue) Present(surface hal.Surface, texture hal.SurfaceTexture, _ []ima
 		Release(st.drawable)
 		st.drawable = 0
 		return nil
+	}
+
+	// Acquire a frame slot — blocks if maxFramesInFlight frames are in-flight
+	// (the CPU-side throttle point); the present's completion returns it.
+	if q.frameSemaphore != nil {
+		<-q.frameSemaphore
+		q.registerFrameCompletionHandler(cmdBuffer)
 	}
 
 	if !useTransaction {
