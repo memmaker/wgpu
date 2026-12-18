@@ -97,7 +97,7 @@ func TestOptionsBindSizesBuffer(t *testing.T) {
 
 	const sizesSlot = 2
 
-	opts, err := mslmap.Options(module, sizesSlot)
+	opts, _, err := mslmap.Options(module, sizesSlot)
 	if err != nil {
 		t.Fatalf("mslmap.Options: %v", err)
 	}
@@ -147,7 +147,7 @@ func TestOptionsPreserveOrdinaryBindings(t *testing.T) {
 	if err != nil {
 		t.Fatalf("msl.Compile (auto): %v", err)
 	}
-	opts, err := mslmap.Options(module, 2)
+	opts, _, err := mslmap.Options(module, 2)
 	if err != nil {
 		t.Fatalf("mslmap.Options: %v", err)
 	}
@@ -194,7 +194,7 @@ func TestOptionsRejectsOutOfRangeSlot(t *testing.T) {
 		t.Fatalf("naga.LowerWithSource: %v", err)
 	}
 
-	if _, err := mslmap.Options(module, 256); err == nil {
+	if _, _, err := mslmap.Options(module, 256); err == nil {
 		t.Error("mslmap.Options(module, 256) = nil error; want an out-of-range error")
 	}
 }

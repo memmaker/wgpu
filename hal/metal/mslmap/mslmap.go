@@ -36,24 +36,34 @@ import (
 const maxBufferSlot = 255
 
 // Options returns MSL options that put naga's `_buffer_sizes` argument at
-// buffer slot sizesSlot. It does this for every entry point in module, and it
-// numbers all other resources the same way naga does.
+// the returned buffer slot. It does this for every entry point in module, and
+// it numbers all other resources the same way naga does.
 //
-// sizesSlot is the number of buffer bindings that the pipeline layout declares.
-// That is the first free slot, directly after the last declared buffer. Rust
+// minSlot is the number of buffer bindings that the pipeline layout declares.
+// That is the first free slot, directly after the last declared buffer; Rust
 // wgpu-hal picks the slot the same way, after it walks the pipeline layout.
-func Options(module *ir.Module, sizesSlot int) (msl.Options, error) {
+// Rust compiles only the pipeline's entry point; this MSL has them all, and
+// one that takes more buffers than the layout (another pipeline's entry point
+// in the same module) holds slots past minSlot, so the slot goes past every
+// buffer of the module (Metal refuses a slot taken twice).
+func Options(module *ir.Module, minSlot int) (msl.Options, int, error) {
 	opts := msl.DefaultOptions()
 	if module == nil {
-		return opts, fmt.Errorf("mslmap: nil IR module")
-	}
-	if sizesSlot < 0 || sizesSlot > maxBufferSlot {
-		return opts, fmt.Errorf("mslmap: buffer sizes slot %d out of range 0..%d", sizesSlot, maxBufferSlot)
+		return opts, 0, fmt.Errorf("mslmap: nil IR module")
 	}
 
 	resources, err := autoResourceMap(module)
 	if err != nil {
-		return opts, err
+		return opts, 0, err
+	}
+	sizesSlot := minSlot
+	for _, target := range resources {
+		if target.Buffer != nil {
+			sizesSlot = max(sizesSlot, int(*target.Buffer)+1)
+		}
+	}
+	if sizesSlot < 0 || sizesSlot > maxBufferSlot {
+		return opts, 0, fmt.Errorf("mslmap: buffer sizes slot %d out of range 0..%d", sizesSlot, maxBufferSlot)
 	}
 
 	slot := uint8(sizesSlot)
@@ -68,7 +78,7 @@ func Options(module *ir.Module, sizesSlot int) (msl.Options, error) {
 	}
 	opts.PerEntryPointMap = perEP
 
-	return opts, nil
+	return opts, sizesSlot, nil
 }
 
 // autoResourceMap copies the numbering rule of naga's computeResourceMap. It

@@ -575,14 +575,14 @@ type compiledLibrary struct {
 }
 
 // compileLibrary writes MSL for the shader module and builds an MTLLibrary
-// from it.
-//
-// If bindSizes is true, the MSL binds naga's `_buffer_sizes` argument to the
-// first free buffer slot from the pipeline layout. If it is false, naga assigns
-// the bindings on its own, and the MSL is the same as in earlier releases.
+// from it. The MSL binds naga's `_buffer_sizes` argument to the first buffer
+// slot past the pipeline layout's (and the module's) buffers: every stage
+// that reads a runtime-sized array needs it bound, in a render pass as in a
+// compute pass. Left to naga, it had no slot, Metal put it at a free one, and
+// it read whatever an earlier draw had bound there.
 //
 // Reference: Rust wgpu-hal metal/device.rs:138-145.
-func (d *Device) compileLibrary(module *ShaderModule, layout *PipelineLayout, bindSizes bool) (*compiledLibrary, error) {
+func (d *Device) compileLibrary(module *ShaderModule, layout *PipelineLayout) (*compiledLibrary, error) {
 	if module == nil || module.irModule == nil {
 		return nil, fmt.Errorf("metal: shader module has no WGSL source")
 	}
@@ -591,32 +591,26 @@ func (d *Device) compileLibrary(module *ShaderModule, layout *PipelineLayout, bi
 
 	out := &compiledLibrary{}
 	options := msl.DefaultOptions()
-	if bindSizes {
-		bindings, err := mslmap.RuntimeArrayBindings(module.irModule)
+	bindings, err := mslmap.RuntimeArrayBindings(module.irModule)
+	if err != nil {
+		return nil, fmt.Errorf("metal: %w", err)
+	}
+	if len(bindings) > 0 {
+		if layout == nil {
+			return nil, fmt.Errorf("metal: shader uses runtime-sized arrays but has no pipeline layout")
+		}
+		options, out.sizesSlot, err = mslmap.Options(module.irModule, layout.totalBuffers)
 		if err != nil {
 			return nil, fmt.Errorf("metal: %w", err)
 		}
-		if len(bindings) > 0 {
-			if layout == nil {
-				// Without a slot, the `_buffer_sizes` argument
-				// stays unbound and arrayLength() reads
-				// whatever the slot happens to hold.
-				return nil, fmt.Errorf("metal: shader uses runtime-sized arrays but has no pipeline layout")
-			}
-			options, err = mslmap.Options(module.irModule, layout.totalBuffers)
-			if err != nil {
-				return nil, fmt.Errorf("metal: %w", err)
-			}
-			out.sizesBindings = bindings
-			out.sizesSlot = layout.totalBuffers
-		}
+		out.sizesBindings = bindings
 	}
 
 	mslSource, info, err := msl.Compile(module.irModule, options)
 	if err != nil {
 		return nil, fmt.Errorf("metal: failed to compile to MSL: %w", err)
 	}
-	if info.RequiresSizesBuffer && len(out.sizesBindings) == 0 && bindSizes {
+	if info.RequiresSizesBuffer && len(out.sizesBindings) == 0 {
 		return nil, fmt.Errorf("metal: shader requires a buffer sizes argument but no runtime-sized array binding was found")
 	}
 	out.entrypointNames = info.EntryPointNames
@@ -694,15 +688,14 @@ func (d *Device) CreateRenderPipeline(desc *hal.RenderPipelineDescriptor) (hal.R
 		pipeLayout = pl
 	}
 
-	// Get shader modules
-	//
-	// The render path does not bind naga's `_buffer_sizes` argument, so this
-	// MSL does not change.
+	// Get shader modules. Their MSL binds naga's `_buffer_sizes` argument
+	// to the slot after the layout's buffers; the render pass sets it per
+	// draw (RenderPassEncoder.bindBufferSizes).
 	vertexModule, ok := desc.Vertex.Module.(*ShaderModule)
 	if !ok || vertexModule == nil {
 		return nil, fmt.Errorf("metal: invalid vertex shader module")
 	}
-	vertexLib, err := d.compileLibrary(vertexModule, pipeLayout, false)
+	vertexLib, err := d.compileLibrary(vertexModule, pipeLayout)
 	if err != nil {
 		return nil, err
 	}
@@ -716,7 +709,7 @@ func (d *Device) CreateRenderPipeline(desc *hal.RenderPipelineDescriptor) (hal.R
 			return nil, fmt.Errorf("metal: invalid fragment shader module")
 		}
 		if fragmentModule != vertexModule {
-			fragmentLib, err = d.compileLibrary(fragmentModule, pipeLayout, false)
+			fragmentLib, err = d.compileLibrary(fragmentModule, pipeLayout)
 			if err != nil {
 				return nil, err
 			}
@@ -901,6 +894,10 @@ func (d *Device) CreateRenderPipeline(desc *hal.RenderPipelineDescriptor) (hal.R
 		primitive:     primitiveTopologyToMTL(desc.Primitive.Topology),
 		frontFace:     frontFaceToMTL(desc.Primitive.FrontFace),
 		icbCompatible: icbCompatible,
+		vertexSizes:   vertexLib.sizesBindings,
+		vertexSlot:    vertexLib.sizesSlot,
+		fragmentSizes: fragmentLib.sizesBindings,
+		fragmentSlot:  fragmentLib.sizesSlot,
 
 		depthStencil:    depthStencilState,
 		depthBias:       depthBias,
@@ -997,7 +994,7 @@ func (d *Device) CreateComputePipeline(desc *hal.ComputePipelineDescriptor) (hal
 	}
 
 	// Write the MSL now, because the pipeline layout gives the sizes slot.
-	lib, err := d.compileLibrary(computeModule, pipeLayout, true)
+	lib, err := d.compileLibrary(computeModule, pipeLayout)
 	if err != nil {
 		return nil, err
 	}

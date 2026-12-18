@@ -13,6 +13,7 @@ import (
 	"unsafe"
 
 	"github.com/gogpu/gputypes"
+	"github.com/gogpu/naga/ir"
 	"github.com/gogpu/wgpu/hal"
 	"github.com/gogpu/wgpu/internal/indirect"
 )
@@ -543,6 +544,7 @@ type RenderPassEncoder struct {
 	indexFormat    gputypes.IndexFormat
 	indexOffset    uint64
 	pending        *renderPassPendingState
+	sizes          []uint32 // bindBufferSizes' scratch, reused
 }
 
 const (
@@ -877,11 +879,63 @@ func (e *RenderPassEncoder) SetStencilReference(ref uint32) {
 	_ = MsgSend(e.raw, Sel("setStencilReferenceValue:"), uintptr(ref))
 }
 
+// bindBufferSizes binds naga's `_buffer_sizes` argument of the pipeline's
+// stages before a draw: one byte size per runtime-sized storage array, from
+// the bind groups set (ComputePassEncoder.bindBufferSizes' render twin).
+// Unbound, the argument read whatever buffer an earlier draw of the pass
+// left at its slot, and naga's bounds checks read every element as zero:
+// a vertex-pulling draw after one that bound a small buffer there drew
+// nothing.
+//
+// Reference: Rust wgpu-hal metal/command.rs (set_vertex_bytes and
+// set_fragment_bytes of the sizes in set_bind_group and set_render_pipeline).
+func (e *RenderPassEncoder) bindBufferSizes() {
+	p := e.pipeline
+	if len(p.vertexSizes) > 0 {
+		e.sizes = e.bufferSizes(p.vertexSizes)
+		_ = msgSendSetBytes(e.raw, Sel("setVertexBytes:length:atIndex:"),
+			unsafe.Pointer(&e.sizes[0]), NSUInteger(4*len(e.sizes)), NSUInteger(p.vertexSlot))
+	}
+	if len(p.fragmentSizes) > 0 {
+		e.sizes = e.bufferSizes(p.fragmentSizes)
+		_ = msgSendSetBytes(e.raw, Sel("setFragmentBytes:length:atIndex:"),
+			unsafe.Pointer(&e.sizes[0]), NSUInteger(4*len(e.sizes)), NSUInteger(p.fragmentSlot))
+	}
+}
+
+// bufferSizes is the usable byte size of each binding of the set bind
+// groups, into e.sizes: the binding's size, or a zero size's rest of the
+// buffer past its offset; capped at 32 bits as the fields are.
+func (e *RenderPassEncoder) bufferSizes(bindings []ir.ResourceBinding) []uint32 {
+	out := e.sizes[:0]
+	for _, rb := range bindings {
+		var size uint64
+		if rb.Group < maxRenderBindGroups && e.pending.bindGroups[rb.Group].set {
+			for _, entry := range e.pending.bindGroups[rb.Group].group.entries {
+				res, ok := entry.Resource.(gputypes.BufferBinding)
+				if !ok || entry.Binding != rb.Binding {
+					continue
+				}
+				size = res.Size
+				if size == 0 {
+					if l := uint64(MsgSend(ID(res.Buffer), Sel("length"))); l > res.Offset {
+						size = l - res.Offset
+					}
+				}
+				break
+			}
+		}
+		out = append(out, uint32(min(size, math.MaxUint32)))
+	}
+	return out
+}
+
 // Draw draws primitives.
 func (e *RenderPassEncoder) Draw(args gputypes.DrawArgs) {
 	if !e.beginNative() {
 		return
 	}
+	e.bindBufferSizes()
 	_ = MsgSend(e.raw, Sel("drawPrimitives:vertexStart:vertexCount:instanceCount:baseInstance:"),
 		uintptr(e.primitive()), uintptr(args.FirstVertex), uintptr(args.VertexCount), uintptr(args.InstanceCount), uintptr(args.FirstInstance))
 }
@@ -891,6 +945,7 @@ func (e *RenderPassEncoder) DrawIndexed(args gputypes.DrawIndexedArgs) {
 	if e.indexBuffer == nil || !e.beginNative() {
 		return
 	}
+	e.bindBufferSizes()
 	indexType := indexFormatToMTL(e.indexFormat)
 	indexSize := uint32(2)
 	if e.indexFormat == gputypes.IndexFormatUint32 {
@@ -917,6 +972,7 @@ func (e *RenderPassEncoder) DrawIndirect(buffer hal.Buffer, offset uint64, drawC
 	if !e.beginNative() {
 		return
 	}
+	e.bindBufferSizes()
 	for i := uint32(0); i < drawCount; i++ {
 		recordOffset, _ := indirect.RecordOffset(offset, 16, i)
 		_ = MsgSend(e.raw, Sel("drawPrimitives:indirectBuffer:indirectBufferOffset:"),
@@ -944,6 +1000,7 @@ func (e *RenderPassEncoder) DrawIndexedIndirect(buffer hal.Buffer, offset uint64
 	if !e.beginNative() {
 		return
 	}
+	e.bindBufferSizes()
 	indexType := indexFormatToMTL(e.indexFormat)
 	for i := uint32(0); i < drawCount; i++ {
 		recordOffset, ok := indirect.RecordOffset(offset, 20, i)

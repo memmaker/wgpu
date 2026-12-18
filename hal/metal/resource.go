@@ -221,6 +221,14 @@ type RenderPipeline struct {
 	frontFace     MTLWinding
 	icbCompatible bool
 
+	// vertexSizes and fragmentSizes list the bindings whose byte size each
+	// stage's `_buffer_sizes` argument holds (naga's field order), at the
+	// buffer slot vertexSlot and fragmentSlot of its own argument table.
+	vertexSizes   []ir.ResourceBinding
+	vertexSlot    int
+	fragmentSizes []ir.ResourceBinding
+	fragmentSlot  int
+
 	depthStencil    ID // id<MTLDepthStencilState>
 	depthBias       float32
 	depthSlopeScale float32
