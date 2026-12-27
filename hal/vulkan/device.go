@@ -810,6 +810,12 @@ func (d *Device) CreateTextureView(texture hal.Texture, desc *hal.TextureViewDes
 		isSwapchain = true
 	}
 
+	// The view's size is its first mip level's: a pass on a smaller level
+	// has that level's framebuffer, render area and viewport (WebGPU: the
+	// attachment's size is the texture's shifted by baseMipLevel).
+	textureSize.Width = max(textureSize.Width>>desc.BaseMipLevel, 1)
+	textureSize.Height = max(textureSize.Height>>desc.BaseMipLevel, 1)
+
 	tv := &TextureView{
 		handle:      imageView,
 		texture:     texRef,
