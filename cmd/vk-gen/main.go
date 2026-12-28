@@ -750,8 +750,6 @@ func generateCommands(registry *Registry, outDir string) error {
 	fmt.Fprintln(f, "")
 	fmt.Fprintln(f, "import (")
 	fmt.Fprintln(f, "\t\"unsafe\"")
-	fmt.Fprintln(f, "")
-	fmt.Fprintln(f, "\t\"github.com/go-webgpu/goffi/ffi\"")
 	fmt.Fprintln(f, ")")
 	fmt.Fprintln(f, "")
 	fmt.Fprintln(f, "// Prevent unused import error")
@@ -1173,7 +1171,7 @@ func generateCommandMethod(f *os.File, cmd Command) error {
 	}
 	fmt.Fprintln(f, "\t}")
 
-	// Call ffi.CallFunction with goffi error checking (VK-002).
+	// Call ffi.CallFunction (through call: the arguments stay on the stack) with goffi error checking (VK-002).
 	// goffi v0.6.0 returns (syscall.Errno, error); errno unused for Vulkan (VkResult is the API error).
 	// goffi returns zeros on nil function pointer — no crash, no error —
 	// which produces false VK_SUCCESS with null output handles (gogpu#119).
@@ -1183,7 +1181,7 @@ func generateCommandMethod(f *os.File, cmd Command) error {
 	}
 	if returnType == "VkResult" {
 		// Tier 1 (ADR-049): VkResult functions — check FFI transport error, then API result.
-		fmt.Fprintf(f, "\tif _, err := ffi.CallFunction(&%s, c.%s, %s, args[:]); err != nil {\n", callInterface, goFieldName, resultPtr)
+		fmt.Fprintf(f, "\tif _, err := call(&%s, c.%s, %s, args[:]); err != nil {\n", callInterface, goFieldName, resultPtr)
 		fmt.Fprintln(f, "\t\treturn ErrorInitializationFailed")
 		fmt.Fprintln(f, "\t}")
 	} else {
@@ -1193,7 +1191,7 @@ func generateCommandMethod(f *os.File, cmd Command) error {
 			fmt.Fprint(f, " 0")
 		}
 		fmt.Fprintln(f, "\n\t}")
-		fmt.Fprintf(f, "\t_, _ = ffi.CallFunction(&%s, c.%s, %s, args[:])\n", callInterface, goFieldName, resultPtr)
+		fmt.Fprintf(f, "\t_, _ = call(&%s, c.%s, %s, args[:])\n", callInterface, goFieldName, resultPtr)
 	}
 
 	// Return result

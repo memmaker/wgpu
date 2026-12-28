@@ -12,8 +12,6 @@ package vk
 
 import (
 	"unsafe"
-
-	"github.com/go-webgpu/goffi/ffi"
 )
 
 // Prevent unused import error
@@ -721,7 +719,7 @@ func (c *Commands) CreateInstance(pCreateInfo *InstanceCreateInfo, pAllocator *A
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pInstance),
 	}
-	if _, err := ffi.CallFunction(&SigResultPtrPtrPtr, c.createInstance, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultPtrPtrPtr, c.createInstance, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -736,7 +734,7 @@ func (c *Commands) DestroyInstance(instance Instance, pAllocator *AllocationCall
 	if c.destroyInstance == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.destroyInstance, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.destroyInstance, nil, args[:])
 }
 
 // EnumeratePhysicalDevices wraps vkEnumeratePhysicalDevices.
@@ -747,7 +745,7 @@ func (c *Commands) EnumeratePhysicalDevices(instance Instance, pPhysicalDeviceCo
 		unsafe.Pointer(&pPhysicalDeviceCount),
 		unsafe.Pointer(&pPhysicalDevices),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.enumeratePhysicalDevices, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.enumeratePhysicalDevices, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -766,7 +764,7 @@ func (c *Commands) GetPhysicalDeviceProperties(physicalDevice PhysicalDevice, pP
 	if c.getPhysicalDeviceProperties == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.getPhysicalDeviceProperties, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.getPhysicalDeviceProperties, nil, args[:])
 }
 
 // GetPhysicalDeviceQueueFamilyProperties wraps vkGetPhysicalDeviceQueueFamilyProperties.
@@ -779,7 +777,7 @@ func (c *Commands) GetPhysicalDeviceQueueFamilyProperties(physicalDevice Physica
 	if c.getPhysicalDeviceQueueFamilyProperties == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getPhysicalDeviceQueueFamilyProperties, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getPhysicalDeviceQueueFamilyProperties, nil, args[:])
 }
 
 // GetPhysicalDeviceMemoryProperties wraps vkGetPhysicalDeviceMemoryProperties.
@@ -791,7 +789,7 @@ func (c *Commands) GetPhysicalDeviceMemoryProperties(physicalDevice PhysicalDevi
 	if c.getPhysicalDeviceMemoryProperties == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.getPhysicalDeviceMemoryProperties, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.getPhysicalDeviceMemoryProperties, nil, args[:])
 }
 
 // GetPhysicalDeviceFeatures wraps vkGetPhysicalDeviceFeatures.
@@ -803,7 +801,7 @@ func (c *Commands) GetPhysicalDeviceFeatures(physicalDevice PhysicalDevice, pFea
 	if c.getPhysicalDeviceFeatures == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.getPhysicalDeviceFeatures, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.getPhysicalDeviceFeatures, nil, args[:])
 }
 
 // GetPhysicalDeviceFormatProperties wraps vkGetPhysicalDeviceFormatProperties.
@@ -816,7 +814,7 @@ func (c *Commands) GetPhysicalDeviceFormatProperties(physicalDevice PhysicalDevi
 	if c.getPhysicalDeviceFormatProperties == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32Ptr, c.getPhysicalDeviceFormatProperties, nil, args[:])
+	_, _ = call(&SigVoidHandleU32Ptr, c.getPhysicalDeviceFormatProperties, nil, args[:])
 }
 
 // TODO: GetPhysicalDeviceImageFormatProperties - signature not yet supported: Result(handle, u32, u32, u32, u32, u32, ptr)
@@ -830,7 +828,7 @@ func (c *Commands) CreateDevice(physicalDevice PhysicalDevice, pCreateInfo *Devi
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pDevice),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createDevice, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createDevice, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -845,7 +843,7 @@ func (c *Commands) DestroyDevice(device Device, pAllocator *AllocationCallbacks)
 	if c.destroyDevice == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.destroyDevice, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.destroyDevice, nil, args[:])
 }
 
 // EnumerateInstanceVersion wraps vkEnumerateInstanceVersion.
@@ -854,7 +852,7 @@ func (c *Commands) EnumerateInstanceVersion(pApiVersion *uint32) Result {
 	args := [1]unsafe.Pointer{
 		unsafe.Pointer(&pApiVersion),
 	}
-	if _, err := ffi.CallFunction(&SigResultPtr, c.enumerateInstanceVersion, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultPtr, c.enumerateInstanceVersion, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -867,7 +865,7 @@ func (c *Commands) EnumerateInstanceLayerProperties(pPropertyCount *uint32, pPro
 		unsafe.Pointer(&pPropertyCount),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultPtrPtr, c.enumerateInstanceLayerProperties, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultPtrPtr, c.enumerateInstanceLayerProperties, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -881,7 +879,7 @@ func (c *Commands) EnumerateInstanceExtensionProperties(pLayerName uintptr, pPro
 		unsafe.Pointer(&pPropertyCount),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultPtrPtrPtr, c.enumerateInstanceExtensionProperties, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultPtrPtrPtr, c.enumerateInstanceExtensionProperties, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -895,7 +893,7 @@ func (c *Commands) EnumerateDeviceLayerProperties(physicalDevice PhysicalDevice,
 		unsafe.Pointer(&pPropertyCount),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.enumerateDeviceLayerProperties, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.enumerateDeviceLayerProperties, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -910,7 +908,7 @@ func (c *Commands) EnumerateDeviceExtensionProperties(physicalDevice PhysicalDev
 		unsafe.Pointer(&pPropertyCount),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.enumerateDeviceExtensionProperties, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.enumerateDeviceExtensionProperties, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -927,7 +925,7 @@ func (c *Commands) GetDeviceQueue(device Device, queueFamilyIndex uint32, queueI
 	if c.getDeviceQueue == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32U32Ptr, c.getDeviceQueue, nil, args[:])
+	_, _ = call(&SigVoidHandleU32U32Ptr, c.getDeviceQueue, nil, args[:])
 }
 
 // QueueSubmit wraps vkQueueSubmit.
@@ -939,7 +937,7 @@ func (c *Commands) QueueSubmit(queue Queue, submitCount uint32, pSubmits *Submit
 		unsafe.Pointer(&pSubmits),
 		unsafe.Pointer(&fence),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32PtrHandle, c.queueSubmit, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32PtrHandle, c.queueSubmit, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -951,7 +949,7 @@ func (c *Commands) QueueWaitIdle(queue Queue) Result {
 	args := [1]unsafe.Pointer{
 		unsafe.Pointer(&queue),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandle, c.queueWaitIdle, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandle, c.queueWaitIdle, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -963,7 +961,7 @@ func (c *Commands) DeviceWaitIdle(device Device) Result {
 	args := [1]unsafe.Pointer{
 		unsafe.Pointer(&device),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandle, c.deviceWaitIdle, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandle, c.deviceWaitIdle, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -978,7 +976,7 @@ func (c *Commands) AllocateMemory(device Device, pAllocateInfo *MemoryAllocateIn
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pMemory),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.allocateMemory, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.allocateMemory, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -994,7 +992,7 @@ func (c *Commands) FreeMemory(device Device, memory DeviceMemory, pAllocator *Al
 	if c.freeMemory == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.freeMemory, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.freeMemory, nil, args[:])
 }
 
 // MapMemory wraps vkMapMemory.
@@ -1008,7 +1006,7 @@ func (c *Commands) MapMemory(device Device, memory DeviceMemory, offset DeviceSi
 		unsafe.Pointer(&flags),
 		unsafe.Pointer(&ppData),
 	}
-	if _, err := ffi.CallFunction(&SigResultMapMemory, c.mapMemory, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultMapMemory, c.mapMemory, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1023,7 +1021,7 @@ func (c *Commands) UnmapMemory(device Device, memory DeviceMemory) {
 	if c.unmapMemory == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandle, c.unmapMemory, nil, args[:])
+	_, _ = call(&SigVoidHandleHandle, c.unmapMemory, nil, args[:])
 }
 
 // FlushMappedMemoryRanges wraps vkFlushMappedMemoryRanges.
@@ -1034,7 +1032,7 @@ func (c *Commands) FlushMappedMemoryRanges(device Device, memoryRangeCount uint3
 		unsafe.Pointer(&memoryRangeCount),
 		unsafe.Pointer(&pMemoryRanges),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32Ptr, c.flushMappedMemoryRanges, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32Ptr, c.flushMappedMemoryRanges, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1048,7 +1046,7 @@ func (c *Commands) InvalidateMappedMemoryRanges(device Device, memoryRangeCount 
 		unsafe.Pointer(&memoryRangeCount),
 		unsafe.Pointer(&pMemoryRanges),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32Ptr, c.invalidateMappedMemoryRanges, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32Ptr, c.invalidateMappedMemoryRanges, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1064,7 +1062,7 @@ func (c *Commands) GetDeviceMemoryCommitment(device Device, memory DeviceMemory,
 	if c.getDeviceMemoryCommitment == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.getDeviceMemoryCommitment, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.getDeviceMemoryCommitment, nil, args[:])
 }
 
 // GetBufferMemoryRequirements wraps vkGetBufferMemoryRequirements.
@@ -1077,7 +1075,7 @@ func (c *Commands) GetBufferMemoryRequirements(device Device, buffer Buffer, pMe
 	if c.getBufferMemoryRequirements == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.getBufferMemoryRequirements, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.getBufferMemoryRequirements, nil, args[:])
 }
 
 // BindBufferMemory wraps vkBindBufferMemory.
@@ -1089,7 +1087,7 @@ func (c *Commands) BindBufferMemory(device Device, buffer Buffer, memory DeviceM
 		unsafe.Pointer(&memory),
 		unsafe.Pointer(&memoryOffset),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandle4, c.bindBufferMemory, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandle4, c.bindBufferMemory, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1105,7 +1103,7 @@ func (c *Commands) GetImageMemoryRequirements(device Device, image Image, pMemor
 	if c.getImageMemoryRequirements == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.getImageMemoryRequirements, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.getImageMemoryRequirements, nil, args[:])
 }
 
 // BindImageMemory wraps vkBindImageMemory.
@@ -1117,7 +1115,7 @@ func (c *Commands) BindImageMemory(device Device, image Image, memory DeviceMemo
 		unsafe.Pointer(&memory),
 		unsafe.Pointer(&memoryOffset),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandle4, c.bindImageMemory, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandle4, c.bindImageMemory, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1136,7 +1134,7 @@ func (c *Commands) QueueBindSparse(queue Queue, bindInfoCount uint32, pBindInfo 
 		unsafe.Pointer(&pBindInfo),
 		unsafe.Pointer(&fence),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32PtrHandle, c.queueBindSparse, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32PtrHandle, c.queueBindSparse, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1151,7 +1149,7 @@ func (c *Commands) CreateFence(device Device, pCreateInfo *FenceCreateInfo, pAll
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pFence),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createFence, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createFence, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1167,7 +1165,7 @@ func (c *Commands) DestroyFence(device Device, fence Fence, pAllocator *Allocati
 	if c.destroyFence == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyFence, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyFence, nil, args[:])
 }
 
 // ResetFences wraps vkResetFences.
@@ -1178,7 +1176,7 @@ func (c *Commands) ResetFences(device Device, fenceCount uint32, pFences *Fence)
 		unsafe.Pointer(&fenceCount),
 		unsafe.Pointer(&pFences),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32Ptr, c.resetFences, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32Ptr, c.resetFences, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1191,7 +1189,7 @@ func (c *Commands) GetFenceStatus(device Device, fence Fence) Result {
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&fence),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandle, c.getFenceStatus, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandle, c.getFenceStatus, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1207,7 +1205,7 @@ func (c *Commands) WaitForFences(device Device, fenceCount uint32, pFences *Fenc
 		unsafe.Pointer(&waitAll),
 		unsafe.Pointer(&timeout),
 	}
-	if _, err := ffi.CallFunction(&SigResultWaitForFences, c.waitForFences, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultWaitForFences, c.waitForFences, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1222,7 +1220,7 @@ func (c *Commands) CreateSemaphore(device Device, pCreateInfo *SemaphoreCreateIn
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSemaphore),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createSemaphore, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createSemaphore, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1238,7 +1236,7 @@ func (c *Commands) DestroySemaphore(device Device, semaphore Semaphore, pAllocat
 	if c.destroySemaphore == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroySemaphore, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroySemaphore, nil, args[:])
 }
 
 // CreateEvent wraps vkCreateEvent.
@@ -1250,7 +1248,7 @@ func (c *Commands) CreateEvent(device Device, pCreateInfo *EventCreateInfo, pAll
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pEvent),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createEvent, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createEvent, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1266,7 +1264,7 @@ func (c *Commands) DestroyEvent(device Device, event Event, pAllocator *Allocati
 	if c.destroyEvent == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyEvent, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyEvent, nil, args[:])
 }
 
 // GetEventStatus wraps vkGetEventStatus.
@@ -1276,7 +1274,7 @@ func (c *Commands) GetEventStatus(device Device, event Event) Result {
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&event),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandle, c.getEventStatus, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandle, c.getEventStatus, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1289,7 +1287,7 @@ func (c *Commands) SetEvent(device Device, event Event) Result {
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&event),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandle, c.setEvent, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandle, c.setEvent, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1302,7 +1300,7 @@ func (c *Commands) ResetEvent(device Device, event Event) Result {
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&event),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandle, c.resetEvent, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandle, c.resetEvent, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1317,7 +1315,7 @@ func (c *Commands) CreateQueryPool(device Device, pCreateInfo *QueryPoolCreateIn
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pQueryPool),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createQueryPool, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createQueryPool, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1333,7 +1331,7 @@ func (c *Commands) DestroyQueryPool(device Device, queryPool QueryPool, pAllocat
 	if c.destroyQueryPool == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyQueryPool, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyQueryPool, nil, args[:])
 }
 
 // TODO: GetQueryPoolResults - signature not yet supported: Result(handle, handle, u32, u32, u64, ptr, u64, u32)
@@ -1349,7 +1347,7 @@ func (c *Commands) ResetQueryPool(device Device, queryPool QueryPool, firstQuery
 	if c.resetQueryPool == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU32U32, c.resetQueryPool, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU32U32, c.resetQueryPool, nil, args[:])
 }
 
 // CreateBuffer wraps vkCreateBuffer.
@@ -1361,7 +1359,7 @@ func (c *Commands) CreateBuffer(device Device, pCreateInfo *BufferCreateInfo, pA
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pBuffer),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createBuffer, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createBuffer, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1377,7 +1375,7 @@ func (c *Commands) DestroyBuffer(device Device, buffer Buffer, pAllocator *Alloc
 	if c.destroyBuffer == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyBuffer, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyBuffer, nil, args[:])
 }
 
 // CreateBufferView wraps vkCreateBufferView.
@@ -1389,7 +1387,7 @@ func (c *Commands) CreateBufferView(device Device, pCreateInfo *BufferViewCreate
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pView),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createBufferView, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createBufferView, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1405,7 +1403,7 @@ func (c *Commands) DestroyBufferView(device Device, bufferView BufferView, pAllo
 	if c.destroyBufferView == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyBufferView, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyBufferView, nil, args[:])
 }
 
 // CreateImage wraps vkCreateImage.
@@ -1417,7 +1415,7 @@ func (c *Commands) CreateImage(device Device, pCreateInfo *ImageCreateInfo, pAll
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pImage),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createImage, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createImage, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1433,7 +1431,7 @@ func (c *Commands) DestroyImage(device Device, image Image, pAllocator *Allocati
 	if c.destroyImage == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyImage, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyImage, nil, args[:])
 }
 
 // TODO: GetImageSubresourceLayout - signature not yet supported: void(handle, handle, ptr, ptr)
@@ -1447,7 +1445,7 @@ func (c *Commands) CreateImageView(device Device, pCreateInfo *ImageViewCreateIn
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pView),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createImageView, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createImageView, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1463,7 +1461,7 @@ func (c *Commands) DestroyImageView(device Device, imageView ImageView, pAllocat
 	if c.destroyImageView == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyImageView, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyImageView, nil, args[:])
 }
 
 // CreateShaderModule wraps vkCreateShaderModule.
@@ -1475,7 +1473,7 @@ func (c *Commands) CreateShaderModule(device Device, pCreateInfo *ShaderModuleCr
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pShaderModule),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createShaderModule, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createShaderModule, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1491,7 +1489,7 @@ func (c *Commands) DestroyShaderModule(device Device, shaderModule ShaderModule,
 	if c.destroyShaderModule == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyShaderModule, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyShaderModule, nil, args[:])
 }
 
 // CreatePipelineCache wraps vkCreatePipelineCache.
@@ -1503,7 +1501,7 @@ func (c *Commands) CreatePipelineCache(device Device, pCreateInfo *PipelineCache
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pPipelineCache),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createPipelineCache, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createPipelineCache, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1519,7 +1517,7 @@ func (c *Commands) DestroyPipelineCache(device Device, pipelineCache PipelineCac
 	if c.destroyPipelineCache == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyPipelineCache, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyPipelineCache, nil, args[:])
 }
 
 // GetPipelineCacheData wraps vkGetPipelineCacheData.
@@ -1531,7 +1529,7 @@ func (c *Commands) GetPipelineCacheData(device Device, pipelineCache PipelineCac
 		unsafe.Pointer(&pDataSize),
 		unsafe.Pointer(&pData),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtrPtr, c.getPipelineCacheData, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtrPtr, c.getPipelineCacheData, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1546,7 +1544,7 @@ func (c *Commands) MergePipelineCaches(device Device, dstCache PipelineCache, sr
 		unsafe.Pointer(&srcCacheCount),
 		unsafe.Pointer(&pSrcCaches),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandleU32Ptr, c.mergePipelineCaches, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandleU32Ptr, c.mergePipelineCaches, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1561,7 +1559,7 @@ func (c *Commands) CreatePipelineBinariesKHR(device Device, pCreateInfo *Pipelin
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pBinaries),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createPipelineBinariesKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createPipelineBinariesKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1577,7 +1575,7 @@ func (c *Commands) DestroyPipelineBinaryKHR(device Device, pipelineBinary Pipeli
 	if c.destroyPipelineBinaryKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyPipelineBinaryKHR, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyPipelineBinaryKHR, nil, args[:])
 }
 
 // GetPipelineKeyKHR wraps vkGetPipelineKeyKHR.
@@ -1588,7 +1586,7 @@ func (c *Commands) GetPipelineKeyKHR(device Device, pPipelineCreateInfo *Pipelin
 		unsafe.Pointer(&pPipelineCreateInfo),
 		unsafe.Pointer(&pPipelineKey),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getPipelineKeyKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getPipelineKeyKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1604,7 +1602,7 @@ func (c *Commands) GetPipelineBinaryDataKHR(device Device, pInfo *PipelineBinary
 		unsafe.Pointer(&pPipelineBinaryDataSize),
 		unsafe.Pointer(&pPipelineBinaryData),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtrPtr, c.getPipelineBinaryDataKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtrPtr, c.getPipelineBinaryDataKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1618,7 +1616,7 @@ func (c *Commands) ReleaseCapturedPipelineDataKHR(device Device, pInfo *ReleaseC
 		unsafe.Pointer(&pInfo),
 		unsafe.Pointer(&pAllocator),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.releaseCapturedPipelineDataKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.releaseCapturedPipelineDataKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1635,7 +1633,7 @@ func (c *Commands) CreateGraphicsPipelines(device Device, pipelineCache Pipeline
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pPipelines),
 	}
-	if _, err := ffi.CallFunction(&SigResultCreatePipelines, c.createGraphicsPipelines, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultCreatePipelines, c.createGraphicsPipelines, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1652,7 +1650,7 @@ func (c *Commands) CreateComputePipelines(device Device, pipelineCache PipelineC
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pPipelines),
 	}
-	if _, err := ffi.CallFunction(&SigResultCreatePipelines, c.createComputePipelines, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultCreatePipelines, c.createComputePipelines, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1666,7 +1664,7 @@ func (c *Commands) GetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI(device Device, 
 		unsafe.Pointer(&renderpass),
 		unsafe.Pointer(&pMaxWorkgroupSize),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.getDeviceSubpassShadingMaxWorkgroupSizeHUAWEI, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.getDeviceSubpassShadingMaxWorkgroupSizeHUAWEI, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1682,7 +1680,7 @@ func (c *Commands) DestroyPipeline(device Device, pipeline Pipeline, pAllocator 
 	if c.destroyPipeline == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyPipeline, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyPipeline, nil, args[:])
 }
 
 // CreatePipelineLayout wraps vkCreatePipelineLayout.
@@ -1694,7 +1692,7 @@ func (c *Commands) CreatePipelineLayout(device Device, pCreateInfo *PipelineLayo
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pPipelineLayout),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createPipelineLayout, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createPipelineLayout, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1710,7 +1708,7 @@ func (c *Commands) DestroyPipelineLayout(device Device, pipelineLayout PipelineL
 	if c.destroyPipelineLayout == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyPipelineLayout, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyPipelineLayout, nil, args[:])
 }
 
 // CreateSampler wraps vkCreateSampler.
@@ -1722,7 +1720,7 @@ func (c *Commands) CreateSampler(device Device, pCreateInfo *SamplerCreateInfo, 
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSampler),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createSampler, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createSampler, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1738,7 +1736,7 @@ func (c *Commands) DestroySampler(device Device, sampler Sampler, pAllocator *Al
 	if c.destroySampler == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroySampler, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroySampler, nil, args[:])
 }
 
 // CreateDescriptorSetLayout wraps vkCreateDescriptorSetLayout.
@@ -1750,7 +1748,7 @@ func (c *Commands) CreateDescriptorSetLayout(device Device, pCreateInfo *Descrip
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSetLayout),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createDescriptorSetLayout, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createDescriptorSetLayout, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1766,7 +1764,7 @@ func (c *Commands) DestroyDescriptorSetLayout(device Device, descriptorSetLayout
 	if c.destroyDescriptorSetLayout == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyDescriptorSetLayout, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyDescriptorSetLayout, nil, args[:])
 }
 
 // CreateDescriptorPool wraps vkCreateDescriptorPool.
@@ -1778,7 +1776,7 @@ func (c *Commands) CreateDescriptorPool(device Device, pCreateInfo *DescriptorPo
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pDescriptorPool),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createDescriptorPool, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createDescriptorPool, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1794,7 +1792,7 @@ func (c *Commands) DestroyDescriptorPool(device Device, descriptorPool Descripto
 	if c.destroyDescriptorPool == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyDescriptorPool, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyDescriptorPool, nil, args[:])
 }
 
 // ResetDescriptorPool wraps vkResetDescriptorPool.
@@ -1805,7 +1803,7 @@ func (c *Commands) ResetDescriptorPool(device Device, descriptorPool DescriptorP
 		unsafe.Pointer(&descriptorPool),
 		unsafe.Pointer(&flags),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandleU32, c.resetDescriptorPool, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandleU32, c.resetDescriptorPool, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1819,7 +1817,7 @@ func (c *Commands) AllocateDescriptorSets(device Device, pAllocateInfo *Descript
 		unsafe.Pointer(&pAllocateInfo),
 		unsafe.Pointer(&pDescriptorSets),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.allocateDescriptorSets, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.allocateDescriptorSets, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1834,7 +1832,7 @@ func (c *Commands) FreeDescriptorSets(device Device, descriptorPool DescriptorPo
 		unsafe.Pointer(&descriptorSetCount),
 		unsafe.Pointer(&pDescriptorSets),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandleU32Ptr, c.freeDescriptorSets, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandleU32Ptr, c.freeDescriptorSets, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1852,7 +1850,7 @@ func (c *Commands) UpdateDescriptorSets(device Device, descriptorWriteCount uint
 	if c.updateDescriptorSets == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidDeviceUpdateDescriptorSets, c.updateDescriptorSets, nil, args[:])
+	_, _ = call(&SigVoidDeviceUpdateDescriptorSets, c.updateDescriptorSets, nil, args[:])
 }
 
 // CreateFramebuffer wraps vkCreateFramebuffer.
@@ -1864,7 +1862,7 @@ func (c *Commands) CreateFramebuffer(device Device, pCreateInfo *FramebufferCrea
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pFramebuffer),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createFramebuffer, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createFramebuffer, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1880,7 +1878,7 @@ func (c *Commands) DestroyFramebuffer(device Device, framebuffer Framebuffer, pA
 	if c.destroyFramebuffer == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyFramebuffer, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyFramebuffer, nil, args[:])
 }
 
 // CreateRenderPass wraps vkCreateRenderPass.
@@ -1892,7 +1890,7 @@ func (c *Commands) CreateRenderPass(device Device, pCreateInfo *RenderPassCreate
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pRenderPass),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createRenderPass, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createRenderPass, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1908,7 +1906,7 @@ func (c *Commands) DestroyRenderPass(device Device, renderPass RenderPass, pAllo
 	if c.destroyRenderPass == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyRenderPass, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyRenderPass, nil, args[:])
 }
 
 // GetRenderAreaGranularity wraps vkGetRenderAreaGranularity.
@@ -1921,7 +1919,7 @@ func (c *Commands) GetRenderAreaGranularity(device Device, renderPass RenderPass
 	if c.getRenderAreaGranularity == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.getRenderAreaGranularity, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.getRenderAreaGranularity, nil, args[:])
 }
 
 // GetRenderingAreaGranularity wraps vkGetRenderingAreaGranularity.
@@ -1934,7 +1932,7 @@ func (c *Commands) GetRenderingAreaGranularity(device Device, pRenderingAreaInfo
 	if c.getRenderingAreaGranularity == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getRenderingAreaGranularity, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getRenderingAreaGranularity, nil, args[:])
 }
 
 // CreateCommandPool wraps vkCreateCommandPool.
@@ -1946,7 +1944,7 @@ func (c *Commands) CreateCommandPool(device Device, pCreateInfo *CommandPoolCrea
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pCommandPool),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createCommandPool, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createCommandPool, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1962,7 +1960,7 @@ func (c *Commands) DestroyCommandPool(device Device, commandPool CommandPool, pA
 	if c.destroyCommandPool == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyCommandPool, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyCommandPool, nil, args[:])
 }
 
 // ResetCommandPool wraps vkResetCommandPool.
@@ -1973,7 +1971,7 @@ func (c *Commands) ResetCommandPool(device Device, commandPool CommandPool, flag
 		unsafe.Pointer(&commandPool),
 		unsafe.Pointer(&flags),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandleU32, c.resetCommandPool, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandleU32, c.resetCommandPool, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -1987,7 +1985,7 @@ func (c *Commands) AllocateCommandBuffers(device Device, pAllocateInfo *CommandB
 		unsafe.Pointer(&pAllocateInfo),
 		unsafe.Pointer(&pCommandBuffers),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.allocateCommandBuffers, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.allocateCommandBuffers, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2004,7 +2002,7 @@ func (c *Commands) FreeCommandBuffers(device Device, commandPool CommandPool, co
 	if c.freeCommandBuffers == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU32Ptr, c.freeCommandBuffers, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU32Ptr, c.freeCommandBuffers, nil, args[:])
 }
 
 // BeginCommandBuffer wraps vkBeginCommandBuffer.
@@ -2014,7 +2012,7 @@ func (c *Commands) BeginCommandBuffer(commandBuffer CommandBuffer, pBeginInfo *C
 		unsafe.Pointer(&commandBuffer),
 		unsafe.Pointer(&pBeginInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.beginCommandBuffer, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.beginCommandBuffer, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2026,7 +2024,7 @@ func (c *Commands) EndCommandBuffer(commandBuffer CommandBuffer) Result {
 	args := [1]unsafe.Pointer{
 		unsafe.Pointer(&commandBuffer),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandle, c.endCommandBuffer, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandle, c.endCommandBuffer, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2039,7 +2037,7 @@ func (c *Commands) ResetCommandBuffer(commandBuffer CommandBuffer, flags Command
 		unsafe.Pointer(&commandBuffer),
 		unsafe.Pointer(&flags),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32, c.resetCommandBuffer, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32, c.resetCommandBuffer, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2055,7 +2053,7 @@ func (c *Commands) CmdBindPipeline(commandBuffer CommandBuffer, pipelineBindPoin
 	if c.cmdBindPipeline == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32Handle, c.cmdBindPipeline, nil, args[:])
+	_, _ = call(&SigVoidHandleU32Handle, c.cmdBindPipeline, nil, args[:])
 }
 
 // CmdSetAttachmentFeedbackLoopEnableEXT wraps vkCmdSetAttachmentFeedbackLoopEnableEXT.
@@ -2067,7 +2065,7 @@ func (c *Commands) CmdSetAttachmentFeedbackLoopEnableEXT(commandBuffer CommandBu
 	if c.cmdSetAttachmentFeedbackLoopEnableEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetAttachmentFeedbackLoopEnableEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetAttachmentFeedbackLoopEnableEXT, nil, args[:])
 }
 
 // CmdSetViewport wraps vkCmdSetViewport.
@@ -2081,7 +2079,7 @@ func (c *Commands) CmdSetViewport(commandBuffer CommandBuffer, firstViewport uin
 	if c.cmdSetViewport == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32U32Ptr, c.cmdSetViewport, nil, args[:])
+	_, _ = call(&SigVoidHandleU32U32Ptr, c.cmdSetViewport, nil, args[:])
 }
 
 // CmdSetScissor wraps vkCmdSetScissor.
@@ -2095,7 +2093,7 @@ func (c *Commands) CmdSetScissor(commandBuffer CommandBuffer, firstScissor uint3
 	if c.cmdSetScissor == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32U32Ptr, c.cmdSetScissor, nil, args[:])
+	_, _ = call(&SigVoidHandleU32U32Ptr, c.cmdSetScissor, nil, args[:])
 }
 
 // CmdSetLineWidth wraps vkCmdSetLineWidth.
@@ -2107,7 +2105,7 @@ func (c *Commands) CmdSetLineWidth(commandBuffer CommandBuffer, lineWidth float3
 	if c.cmdSetLineWidth == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleF32, c.cmdSetLineWidth, nil, args[:])
+	_, _ = call(&SigVoidHandleF32, c.cmdSetLineWidth, nil, args[:])
 }
 
 // TODO: CmdSetDepthBias - signature not yet supported: void(handle, f32, f32, f32)
@@ -2122,7 +2120,7 @@ func (c *Commands) CmdSetBlendConstants(commandBuffer CommandBuffer, blendConsta
 	if c.cmdSetBlendConstants == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdSetBlendConstants, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdSetBlendConstants, nil, args[:])
 }
 
 // TODO: CmdSetDepthBounds - signature not yet supported: void(handle, f32, f32)
@@ -2137,7 +2135,7 @@ func (c *Commands) CmdSetStencilCompareMask(commandBuffer CommandBuffer, faceMas
 	if c.cmdSetStencilCompareMask == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32U32, c.cmdSetStencilCompareMask, nil, args[:])
+	_, _ = call(&SigVoidHandleU32U32, c.cmdSetStencilCompareMask, nil, args[:])
 }
 
 // CmdSetStencilWriteMask wraps vkCmdSetStencilWriteMask.
@@ -2150,7 +2148,7 @@ func (c *Commands) CmdSetStencilWriteMask(commandBuffer CommandBuffer, faceMask 
 	if c.cmdSetStencilWriteMask == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32U32, c.cmdSetStencilWriteMask, nil, args[:])
+	_, _ = call(&SigVoidHandleU32U32, c.cmdSetStencilWriteMask, nil, args[:])
 }
 
 // CmdSetStencilReference wraps vkCmdSetStencilReference.
@@ -2163,7 +2161,7 @@ func (c *Commands) CmdSetStencilReference(commandBuffer CommandBuffer, faceMask 
 	if c.cmdSetStencilReference == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32U32, c.cmdSetStencilReference, nil, args[:])
+	_, _ = call(&SigVoidHandleU32U32, c.cmdSetStencilReference, nil, args[:])
 }
 
 // CmdBindDescriptorSets wraps vkCmdBindDescriptorSets.
@@ -2181,7 +2179,7 @@ func (c *Commands) CmdBindDescriptorSets(commandBuffer CommandBuffer, pipelineBi
 	if c.cmdBindDescriptorSets == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidCmdBindDescriptorSets, c.cmdBindDescriptorSets, nil, args[:])
+	_, _ = call(&SigVoidCmdBindDescriptorSets, c.cmdBindDescriptorSets, nil, args[:])
 }
 
 // CmdBindIndexBuffer wraps vkCmdBindIndexBuffer.
@@ -2195,7 +2193,7 @@ func (c *Commands) CmdBindIndexBuffer(commandBuffer CommandBuffer, buffer Buffer
 	if c.cmdBindIndexBuffer == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU64U32, c.cmdBindIndexBuffer, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU64U32, c.cmdBindIndexBuffer, nil, args[:])
 }
 
 // CmdBindVertexBuffers wraps vkCmdBindVertexBuffers.
@@ -2210,7 +2208,7 @@ func (c *Commands) CmdBindVertexBuffers(commandBuffer CommandBuffer, firstBindin
 	if c.cmdBindVertexBuffers == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32U32PtrPtr, c.cmdBindVertexBuffers, nil, args[:])
+	_, _ = call(&SigVoidHandleU32U32PtrPtr, c.cmdBindVertexBuffers, nil, args[:])
 }
 
 // CmdDraw wraps vkCmdDraw.
@@ -2225,7 +2223,7 @@ func (c *Commands) CmdDraw(commandBuffer CommandBuffer, vertexCount uint32, inst
 	if c.cmdDraw == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32x4, c.cmdDraw, nil, args[:])
+	_, _ = call(&SigVoidHandleU32x4, c.cmdDraw, nil, args[:])
 }
 
 // CmdDrawIndexed wraps vkCmdDrawIndexed.
@@ -2241,7 +2239,7 @@ func (c *Commands) CmdDrawIndexed(commandBuffer CommandBuffer, indexCount uint32
 	if c.cmdDrawIndexed == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32x3I32U32, c.cmdDrawIndexed, nil, args[:])
+	_, _ = call(&SigVoidHandleU32x3I32U32, c.cmdDrawIndexed, nil, args[:])
 }
 
 // TODO: CmdDrawMultiEXT - signature not yet supported: void(handle, u32, ptr, u32, u32, u32)
@@ -2260,7 +2258,7 @@ func (c *Commands) CmdDrawIndirect(commandBuffer CommandBuffer, buffer Buffer, o
 	if c.cmdDrawIndirect == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU64U32U32, c.cmdDrawIndirect, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU64U32U32, c.cmdDrawIndirect, nil, args[:])
 }
 
 // CmdDrawIndexedIndirect wraps vkCmdDrawIndexedIndirect.
@@ -2275,7 +2273,7 @@ func (c *Commands) CmdDrawIndexedIndirect(commandBuffer CommandBuffer, buffer Bu
 	if c.cmdDrawIndexedIndirect == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU64U32U32, c.cmdDrawIndexedIndirect, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU64U32U32, c.cmdDrawIndexedIndirect, nil, args[:])
 }
 
 // CmdDispatch wraps vkCmdDispatch.
@@ -2289,7 +2287,7 @@ func (c *Commands) CmdDispatch(commandBuffer CommandBuffer, groupCountX uint32, 
 	if c.cmdDispatch == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32x3, c.cmdDispatch, nil, args[:])
+	_, _ = call(&SigVoidHandleU32x3, c.cmdDispatch, nil, args[:])
 }
 
 // CmdDispatchIndirect wraps vkCmdDispatchIndirect.
@@ -2302,7 +2300,7 @@ func (c *Commands) CmdDispatchIndirect(commandBuffer CommandBuffer, buffer Buffe
 	if c.cmdDispatchIndirect == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU64, c.cmdDispatchIndirect, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU64, c.cmdDispatchIndirect, nil, args[:])
 }
 
 // CmdSubpassShadingHUAWEI wraps vkCmdSubpassShadingHUAWEI.
@@ -2313,7 +2311,7 @@ func (c *Commands) CmdSubpassShadingHUAWEI(commandBuffer CommandBuffer) {
 	if c.cmdSubpassShadingHUAWEI == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandle, c.cmdSubpassShadingHUAWEI, nil, args[:])
+	_, _ = call(&SigVoidHandle, c.cmdSubpassShadingHUAWEI, nil, args[:])
 }
 
 // CmdDrawClusterHUAWEI wraps vkCmdDrawClusterHUAWEI.
@@ -2327,7 +2325,7 @@ func (c *Commands) CmdDrawClusterHUAWEI(commandBuffer CommandBuffer, groupCountX
 	if c.cmdDrawClusterHUAWEI == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32x3, c.cmdDrawClusterHUAWEI, nil, args[:])
+	_, _ = call(&SigVoidHandleU32x3, c.cmdDrawClusterHUAWEI, nil, args[:])
 }
 
 // CmdDrawClusterIndirectHUAWEI wraps vkCmdDrawClusterIndirectHUAWEI.
@@ -2340,7 +2338,7 @@ func (c *Commands) CmdDrawClusterIndirectHUAWEI(commandBuffer CommandBuffer, buf
 	if c.cmdDrawClusterIndirectHUAWEI == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU64, c.cmdDrawClusterIndirectHUAWEI, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU64, c.cmdDrawClusterIndirectHUAWEI, nil, args[:])
 }
 
 // CmdUpdatePipelineIndirectBufferNV wraps vkCmdUpdatePipelineIndirectBufferNV.
@@ -2353,7 +2351,7 @@ func (c *Commands) CmdUpdatePipelineIndirectBufferNV(commandBuffer CommandBuffer
 	if c.cmdUpdatePipelineIndirectBufferNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32Handle, c.cmdUpdatePipelineIndirectBufferNV, nil, args[:])
+	_, _ = call(&SigVoidHandleU32Handle, c.cmdUpdatePipelineIndirectBufferNV, nil, args[:])
 }
 
 // CmdCopyBuffer wraps vkCmdCopyBuffer.
@@ -2368,7 +2366,7 @@ func (c *Commands) CmdCopyBuffer(commandBuffer CommandBuffer, srcBuffer Buffer, 
 	if c.cmdCopyBuffer == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidCmdCopyBuffer, c.cmdCopyBuffer, nil, args[:])
+	_, _ = call(&SigVoidCmdCopyBuffer, c.cmdCopyBuffer, nil, args[:])
 }
 
 // CmdCopyImage wraps vkCmdCopyImage.
@@ -2385,7 +2383,7 @@ func (c *Commands) CmdCopyImage(commandBuffer CommandBuffer, srcImage Image, src
 	if c.cmdCopyImage == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidCmdCopyImage, c.cmdCopyImage, nil, args[:])
+	_, _ = call(&SigVoidCmdCopyImage, c.cmdCopyImage, nil, args[:])
 }
 
 // TODO: CmdBlitImage - signature not yet supported: void(handle, handle, u32, handle, u32, u32, ptr, u32)
@@ -2403,7 +2401,7 @@ func (c *Commands) CmdCopyBufferToImage(commandBuffer CommandBuffer, srcBuffer B
 	if c.cmdCopyBufferToImage == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidCmdCopyBufferToImage, c.cmdCopyBufferToImage, nil, args[:])
+	_, _ = call(&SigVoidCmdCopyBufferToImage, c.cmdCopyBufferToImage, nil, args[:])
 }
 
 // CmdCopyImageToBuffer wraps vkCmdCopyImageToBuffer.
@@ -2419,7 +2417,7 @@ func (c *Commands) CmdCopyImageToBuffer(commandBuffer CommandBuffer, srcImage Im
 	if c.cmdCopyImageToBuffer == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidCmdCopyImageToBuffer, c.cmdCopyImageToBuffer, nil, args[:])
+	_, _ = call(&SigVoidCmdCopyImageToBuffer, c.cmdCopyImageToBuffer, nil, args[:])
 }
 
 // TODO: CmdCopyMemoryIndirectNV - signature not yet supported: void(handle, u64, u32, u32)
@@ -2433,7 +2431,7 @@ func (c *Commands) CmdCopyMemoryIndirectKHR(commandBuffer CommandBuffer, pCopyMe
 	if c.cmdCopyMemoryIndirectKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdCopyMemoryIndirectKHR, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdCopyMemoryIndirectKHR, nil, args[:])
 }
 
 // TODO: CmdCopyMemoryToImageIndirectNV - signature not yet supported: void(handle, u64, u32, u32, handle, u32, ptr)
@@ -2447,7 +2445,7 @@ func (c *Commands) CmdCopyMemoryToImageIndirectKHR(commandBuffer CommandBuffer, 
 	if c.cmdCopyMemoryToImageIndirectKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdCopyMemoryToImageIndirectKHR, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdCopyMemoryToImageIndirectKHR, nil, args[:])
 }
 
 // TODO: CmdUpdateBuffer - signature not yet supported: void(handle, handle, u64, u64, ptr)
@@ -2464,7 +2462,7 @@ func (c *Commands) CmdFillBuffer(commandBuffer CommandBuffer, dstBuffer Buffer, 
 	if c.cmdFillBuffer == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidCmdFillBuffer, c.cmdFillBuffer, nil, args[:])
+	_, _ = call(&SigVoidCmdFillBuffer, c.cmdFillBuffer, nil, args[:])
 }
 
 // TODO: CmdClearColorImage - signature not yet supported: void(handle, handle, u32, ptr, u32, ptr)
@@ -2483,7 +2481,7 @@ func (c *Commands) CmdClearAttachments(commandBuffer CommandBuffer, attachmentCo
 	if c.cmdClearAttachments == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidDeviceUpdateDescriptorSets, c.cmdClearAttachments, nil, args[:])
+	_, _ = call(&SigVoidDeviceUpdateDescriptorSets, c.cmdClearAttachments, nil, args[:])
 }
 
 // CmdResolveImage wraps vkCmdResolveImage.
@@ -2500,7 +2498,7 @@ func (c *Commands) CmdResolveImage(commandBuffer CommandBuffer, srcImage Image, 
 	if c.cmdResolveImage == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidCmdCopyImage, c.cmdResolveImage, nil, args[:])
+	_, _ = call(&SigVoidCmdCopyImage, c.cmdResolveImage, nil, args[:])
 }
 
 // CmdSetEvent wraps vkCmdSetEvent.
@@ -2513,7 +2511,7 @@ func (c *Commands) CmdSetEvent(commandBuffer CommandBuffer, event Event, stageMa
 	if c.cmdSetEvent == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU32, c.cmdSetEvent, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU32, c.cmdSetEvent, nil, args[:])
 }
 
 // CmdResetEvent wraps vkCmdResetEvent.
@@ -2526,7 +2524,7 @@ func (c *Commands) CmdResetEvent(commandBuffer CommandBuffer, event Event, stage
 	if c.cmdResetEvent == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU32, c.cmdResetEvent, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU32, c.cmdResetEvent, nil, args[:])
 }
 
 // TODO: CmdWaitEvents - signature not yet supported: void(handle, u32, ptr, u32, u32, u32, ptr, u32, ptr, u32, ptr)
@@ -2548,7 +2546,7 @@ func (c *Commands) CmdPipelineBarrier(commandBuffer CommandBuffer, srcStageMask 
 	if c.cmdPipelineBarrier == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidCmdPipelineBarrier, c.cmdPipelineBarrier, nil, args[:])
+	_, _ = call(&SigVoidCmdPipelineBarrier, c.cmdPipelineBarrier, nil, args[:])
 }
 
 // CmdBeginQuery wraps vkCmdBeginQuery.
@@ -2562,7 +2560,7 @@ func (c *Commands) CmdBeginQuery(commandBuffer CommandBuffer, queryPool QueryPoo
 	if c.cmdBeginQuery == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU32U32, c.cmdBeginQuery, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU32U32, c.cmdBeginQuery, nil, args[:])
 }
 
 // CmdEndQuery wraps vkCmdEndQuery.
@@ -2575,7 +2573,7 @@ func (c *Commands) CmdEndQuery(commandBuffer CommandBuffer, queryPool QueryPool,
 	if c.cmdEndQuery == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU32, c.cmdEndQuery, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU32, c.cmdEndQuery, nil, args[:])
 }
 
 // CmdBeginConditionalRenderingEXT wraps vkCmdBeginConditionalRenderingEXT.
@@ -2587,7 +2585,7 @@ func (c *Commands) CmdBeginConditionalRenderingEXT(commandBuffer CommandBuffer, 
 	if c.cmdBeginConditionalRenderingEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdBeginConditionalRenderingEXT, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdBeginConditionalRenderingEXT, nil, args[:])
 }
 
 // CmdEndConditionalRenderingEXT wraps vkCmdEndConditionalRenderingEXT.
@@ -2598,7 +2596,7 @@ func (c *Commands) CmdEndConditionalRenderingEXT(commandBuffer CommandBuffer) {
 	if c.cmdEndConditionalRenderingEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandle, c.cmdEndConditionalRenderingEXT, nil, args[:])
+	_, _ = call(&SigVoidHandle, c.cmdEndConditionalRenderingEXT, nil, args[:])
 }
 
 // CmdBeginCustomResolveEXT wraps vkCmdBeginCustomResolveEXT.
@@ -2610,7 +2608,7 @@ func (c *Commands) CmdBeginCustomResolveEXT(commandBuffer CommandBuffer, pBeginC
 	if c.cmdBeginCustomResolveEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdBeginCustomResolveEXT, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdBeginCustomResolveEXT, nil, args[:])
 }
 
 // CmdResetQueryPool wraps vkCmdResetQueryPool.
@@ -2624,7 +2622,7 @@ func (c *Commands) CmdResetQueryPool(commandBuffer CommandBuffer, queryPool Quer
 	if c.cmdResetQueryPool == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU32U32, c.cmdResetQueryPool, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU32U32, c.cmdResetQueryPool, nil, args[:])
 }
 
 // TODO: CmdWriteTimestamp - signature not yet supported: void(handle, u32, handle, u32)
@@ -2643,7 +2641,7 @@ func (c *Commands) CmdBeginRenderPass(commandBuffer CommandBuffer, pRenderPassBe
 	if c.cmdBeginRenderPass == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrU32, c.cmdBeginRenderPass, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrU32, c.cmdBeginRenderPass, nil, args[:])
 }
 
 // CmdNextSubpass wraps vkCmdNextSubpass.
@@ -2655,7 +2653,7 @@ func (c *Commands) CmdNextSubpass(commandBuffer CommandBuffer, contents SubpassC
 	if c.cmdNextSubpass == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdNextSubpass, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdNextSubpass, nil, args[:])
 }
 
 // CmdEndRenderPass wraps vkCmdEndRenderPass.
@@ -2666,7 +2664,7 @@ func (c *Commands) CmdEndRenderPass(commandBuffer CommandBuffer) {
 	if c.cmdEndRenderPass == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandle, c.cmdEndRenderPass, nil, args[:])
+	_, _ = call(&SigVoidHandle, c.cmdEndRenderPass, nil, args[:])
 }
 
 // CmdExecuteCommands wraps vkCmdExecuteCommands.
@@ -2679,7 +2677,7 @@ func (c *Commands) CmdExecuteCommands(commandBuffer CommandBuffer, commandBuffer
 	if c.cmdExecuteCommands == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32Ptr, c.cmdExecuteCommands, nil, args[:])
+	_, _ = call(&SigVoidHandleU32Ptr, c.cmdExecuteCommands, nil, args[:])
 }
 
 // CreateAndroidSurfaceKHR wraps vkCreateAndroidSurfaceKHR.
@@ -2691,7 +2689,7 @@ func (c *Commands) CreateAndroidSurfaceKHR(instance Instance, pCreateInfo *Andro
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSurface),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createAndroidSurfaceKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createAndroidSurfaceKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2706,7 +2704,7 @@ func (c *Commands) CreateSurfaceOHOS(instance Instance, pCreateInfo *SurfaceCrea
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSurface),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createSurfaceOHOS, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createSurfaceOHOS, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2720,7 +2718,7 @@ func (c *Commands) GetPhysicalDeviceDisplayPropertiesKHR(physicalDevice Physical
 		unsafe.Pointer(&pPropertyCount),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getPhysicalDeviceDisplayPropertiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getPhysicalDeviceDisplayPropertiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2734,7 +2732,7 @@ func (c *Commands) GetPhysicalDeviceDisplayPlanePropertiesKHR(physicalDevice Phy
 		unsafe.Pointer(&pPropertyCount),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getPhysicalDeviceDisplayPlanePropertiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getPhysicalDeviceDisplayPlanePropertiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2749,7 +2747,7 @@ func (c *Commands) GetDisplayPlaneSupportedDisplaysKHR(physicalDevice PhysicalDe
 		unsafe.Pointer(&pDisplayCount),
 		unsafe.Pointer(&pDisplays),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32PtrPtr, c.getDisplayPlaneSupportedDisplaysKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32PtrPtr, c.getDisplayPlaneSupportedDisplaysKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2764,7 +2762,7 @@ func (c *Commands) GetDisplayModePropertiesKHR(physicalDevice PhysicalDevice, di
 		unsafe.Pointer(&pPropertyCount),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtrPtr, c.getDisplayModePropertiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtrPtr, c.getDisplayModePropertiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2781,7 +2779,7 @@ func (c *Commands) GetDisplayPlaneCapabilitiesKHR(physicalDevice PhysicalDevice,
 		unsafe.Pointer(&planeIndex),
 		unsafe.Pointer(&pCapabilities),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandleU32Ptr, c.getDisplayPlaneCapabilitiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandleU32Ptr, c.getDisplayPlaneCapabilitiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2796,7 +2794,7 @@ func (c *Commands) CreateDisplayPlaneSurfaceKHR(instance Instance, pCreateInfo *
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSurface),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createDisplayPlaneSurfaceKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createDisplayPlaneSurfaceKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2812,7 +2810,7 @@ func (c *Commands) CreateSharedSwapchainsKHR(device Device, swapchainCount uint3
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSwapchains),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32PtrPtrPtr, c.createSharedSwapchainsKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32PtrPtrPtr, c.createSharedSwapchainsKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2828,7 +2826,7 @@ func (c *Commands) DestroySurfaceKHR(instance Instance, surface SurfaceKHR, pAll
 	if c.destroySurfaceKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroySurfaceKHR, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroySurfaceKHR, nil, args[:])
 }
 
 // GetPhysicalDeviceSurfaceSupportKHR wraps vkGetPhysicalDeviceSurfaceSupportKHR.
@@ -2840,7 +2838,7 @@ func (c *Commands) GetPhysicalDeviceSurfaceSupportKHR(physicalDevice PhysicalDev
 		unsafe.Pointer(&surface),
 		unsafe.Pointer(&pSupported),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32HandlePtr, c.getPhysicalDeviceSurfaceSupportKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32HandlePtr, c.getPhysicalDeviceSurfaceSupportKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2854,7 +2852,7 @@ func (c *Commands) GetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice Physic
 		unsafe.Pointer(&surface),
 		unsafe.Pointer(&pSurfaceCapabilities),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.getPhysicalDeviceSurfaceCapabilitiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.getPhysicalDeviceSurfaceCapabilitiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2869,7 +2867,7 @@ func (c *Commands) GetPhysicalDeviceSurfaceFormatsKHR(physicalDevice PhysicalDev
 		unsafe.Pointer(&pSurfaceFormatCount),
 		unsafe.Pointer(&pSurfaceFormats),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtrPtr, c.getPhysicalDeviceSurfaceFormatsKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtrPtr, c.getPhysicalDeviceSurfaceFormatsKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2884,7 +2882,7 @@ func (c *Commands) GetPhysicalDeviceSurfacePresentModesKHR(physicalDevice Physic
 		unsafe.Pointer(&pPresentModeCount),
 		unsafe.Pointer(&pPresentModes),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtrPtr, c.getPhysicalDeviceSurfacePresentModesKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtrPtr, c.getPhysicalDeviceSurfacePresentModesKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2899,7 +2897,7 @@ func (c *Commands) CreateSwapchainKHR(device Device, pCreateInfo *SwapchainCreat
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSwapchain),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createSwapchainKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createSwapchainKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2915,7 +2913,7 @@ func (c *Commands) DestroySwapchainKHR(device Device, swapchain SwapchainKHR, pA
 	if c.destroySwapchainKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroySwapchainKHR, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroySwapchainKHR, nil, args[:])
 }
 
 // GetSwapchainImagesKHR wraps vkGetSwapchainImagesKHR.
@@ -2927,7 +2925,7 @@ func (c *Commands) GetSwapchainImagesKHR(device Device, swapchain SwapchainKHR, 
 		unsafe.Pointer(&pSwapchainImageCount),
 		unsafe.Pointer(&pSwapchainImages),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtrPtr, c.getSwapchainImagesKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtrPtr, c.getSwapchainImagesKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2944,7 +2942,7 @@ func (c *Commands) AcquireNextImageKHR(device Device, swapchain SwapchainKHR, ti
 		unsafe.Pointer(&fence),
 		unsafe.Pointer(&pImageIndex),
 	}
-	if _, err := ffi.CallFunction(&SigResultAcquireNextImage, c.acquireNextImageKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultAcquireNextImage, c.acquireNextImageKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2957,7 +2955,7 @@ func (c *Commands) QueuePresentKHR(queue Queue, pPresentInfo *PresentInfoKHR) Re
 		unsafe.Pointer(&queue),
 		unsafe.Pointer(&pPresentInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.queuePresentKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.queuePresentKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2972,7 +2970,7 @@ func (c *Commands) CreateViSurfaceNN(instance Instance, pCreateInfo *ViSurfaceCr
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSurface),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createViSurfaceNN, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createViSurfaceNN, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -2987,7 +2985,7 @@ func (c *Commands) CreateWaylandSurfaceKHR(instance Instance, pCreateInfo *Wayla
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSurface),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createWaylandSurfaceKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createWaylandSurfaceKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3004,7 +3002,7 @@ func (c *Commands) CreateWin32SurfaceKHR(instance Instance, pCreateInfo *Win32Su
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSurface),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createWin32SurfaceKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createWin32SurfaceKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3021,7 +3019,7 @@ func (c *Commands) CreateXlibSurfaceKHR(instance Instance, pCreateInfo *XlibSurf
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSurface),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createXlibSurfaceKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createXlibSurfaceKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3038,7 +3036,7 @@ func (c *Commands) CreateXcbSurfaceKHR(instance Instance, pCreateInfo *XcbSurfac
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSurface),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createXcbSurfaceKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createXcbSurfaceKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3055,7 +3053,7 @@ func (c *Commands) CreateDirectFBSurfaceEXT(instance Instance, pCreateInfo *Dire
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSurface),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createDirectFBSurfaceEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createDirectFBSurfaceEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3072,7 +3070,7 @@ func (c *Commands) CreateImagePipeSurfaceFUCHSIA(instance Instance, pCreateInfo 
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSurface),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createImagePipeSurfaceFUCHSIA, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createImagePipeSurfaceFUCHSIA, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3087,7 +3085,7 @@ func (c *Commands) CreateStreamDescriptorSurfaceGGP(instance Instance, pCreateIn
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSurface),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createStreamDescriptorSurfaceGGP, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createStreamDescriptorSurfaceGGP, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3102,7 +3100,7 @@ func (c *Commands) CreateScreenSurfaceQNX(instance Instance, pCreateInfo *Screen
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSurface),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createScreenSurfaceQNX, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createScreenSurfaceQNX, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3119,7 +3117,7 @@ func (c *Commands) CreateDebugReportCallbackEXT(instance Instance, pCreateInfo *
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pCallback),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createDebugReportCallbackEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createDebugReportCallbackEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3135,7 +3133,7 @@ func (c *Commands) DestroyDebugReportCallbackEXT(instance Instance, callback Deb
 	if c.destroyDebugReportCallbackEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyDebugReportCallbackEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyDebugReportCallbackEXT, nil, args[:])
 }
 
 // TODO: DebugReportMessageEXT - signature not yet supported: void(handle, u32, u32, u64, u64, i32, ptr, ptr)
@@ -3147,7 +3145,7 @@ func (c *Commands) DebugMarkerSetObjectNameEXT(device Device, pNameInfo *DebugMa
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pNameInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.debugMarkerSetObjectNameEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.debugMarkerSetObjectNameEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3160,7 +3158,7 @@ func (c *Commands) DebugMarkerSetObjectTagEXT(device Device, pTagInfo *DebugMark
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pTagInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.debugMarkerSetObjectTagEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.debugMarkerSetObjectTagEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3175,7 +3173,7 @@ func (c *Commands) CmdDebugMarkerBeginEXT(commandBuffer CommandBuffer, pMarkerIn
 	if c.cmdDebugMarkerBeginEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdDebugMarkerBeginEXT, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdDebugMarkerBeginEXT, nil, args[:])
 }
 
 // CmdDebugMarkerEndEXT wraps vkCmdDebugMarkerEndEXT.
@@ -3186,7 +3184,7 @@ func (c *Commands) CmdDebugMarkerEndEXT(commandBuffer CommandBuffer) {
 	if c.cmdDebugMarkerEndEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandle, c.cmdDebugMarkerEndEXT, nil, args[:])
+	_, _ = call(&SigVoidHandle, c.cmdDebugMarkerEndEXT, nil, args[:])
 }
 
 // CmdDebugMarkerInsertEXT wraps vkCmdDebugMarkerInsertEXT.
@@ -3198,7 +3196,7 @@ func (c *Commands) CmdDebugMarkerInsertEXT(commandBuffer CommandBuffer, pMarkerI
 	if c.cmdDebugMarkerInsertEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdDebugMarkerInsertEXT, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdDebugMarkerInsertEXT, nil, args[:])
 }
 
 // TODO: GetPhysicalDeviceExternalImageFormatPropertiesNV - signature not yet supported: Result(handle, u32, u32, u32, u32, u32, u32, ptr)
@@ -3212,7 +3210,7 @@ func (c *Commands) GetMemoryWin32HandleNV(device Device, memory DeviceMemory, ha
 		unsafe.Pointer(&handleType),
 		unsafe.Pointer(&pHandle),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandleU32Ptr, c.getMemoryWin32HandleNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandleU32Ptr, c.getMemoryWin32HandleNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3228,7 +3226,7 @@ func (c *Commands) CmdExecuteGeneratedCommandsNV(commandBuffer CommandBuffer, is
 	if c.cmdExecuteGeneratedCommandsNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32Ptr, c.cmdExecuteGeneratedCommandsNV, nil, args[:])
+	_, _ = call(&SigVoidHandleU32Ptr, c.cmdExecuteGeneratedCommandsNV, nil, args[:])
 }
 
 // CmdPreprocessGeneratedCommandsNV wraps vkCmdPreprocessGeneratedCommandsNV.
@@ -3240,7 +3238,7 @@ func (c *Commands) CmdPreprocessGeneratedCommandsNV(commandBuffer CommandBuffer,
 	if c.cmdPreprocessGeneratedCommandsNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdPreprocessGeneratedCommandsNV, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdPreprocessGeneratedCommandsNV, nil, args[:])
 }
 
 // TODO: CmdBindPipelineShaderGroupNV - signature not yet supported: void(handle, u32, handle, u32)
@@ -3255,7 +3253,7 @@ func (c *Commands) GetGeneratedCommandsMemoryRequirementsNV(device Device, pInfo
 	if c.getGeneratedCommandsMemoryRequirementsNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getGeneratedCommandsMemoryRequirementsNV, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getGeneratedCommandsMemoryRequirementsNV, nil, args[:])
 }
 
 // CreateIndirectCommandsLayoutNV wraps vkCreateIndirectCommandsLayoutNV.
@@ -3267,7 +3265,7 @@ func (c *Commands) CreateIndirectCommandsLayoutNV(device Device, pCreateInfo *In
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pIndirectCommandsLayout),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createIndirectCommandsLayoutNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createIndirectCommandsLayoutNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3283,7 +3281,7 @@ func (c *Commands) DestroyIndirectCommandsLayoutNV(device Device, indirectComman
 	if c.destroyIndirectCommandsLayoutNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyIndirectCommandsLayoutNV, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyIndirectCommandsLayoutNV, nil, args[:])
 }
 
 // CmdExecuteGeneratedCommandsEXT wraps vkCmdExecuteGeneratedCommandsEXT.
@@ -3296,7 +3294,7 @@ func (c *Commands) CmdExecuteGeneratedCommandsEXT(commandBuffer CommandBuffer, i
 	if c.cmdExecuteGeneratedCommandsEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32Ptr, c.cmdExecuteGeneratedCommandsEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32Ptr, c.cmdExecuteGeneratedCommandsEXT, nil, args[:])
 }
 
 // TODO: CmdPreprocessGeneratedCommandsEXT - signature not yet supported: void(handle, ptr, handle)
@@ -3311,7 +3309,7 @@ func (c *Commands) GetGeneratedCommandsMemoryRequirementsEXT(device Device, pInf
 	if c.getGeneratedCommandsMemoryRequirementsEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getGeneratedCommandsMemoryRequirementsEXT, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getGeneratedCommandsMemoryRequirementsEXT, nil, args[:])
 }
 
 // CreateIndirectCommandsLayoutEXT wraps vkCreateIndirectCommandsLayoutEXT.
@@ -3323,7 +3321,7 @@ func (c *Commands) CreateIndirectCommandsLayoutEXT(device Device, pCreateInfo *I
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pIndirectCommandsLayout),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createIndirectCommandsLayoutEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createIndirectCommandsLayoutEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3339,7 +3337,7 @@ func (c *Commands) DestroyIndirectCommandsLayoutEXT(device Device, indirectComma
 	if c.destroyIndirectCommandsLayoutEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyIndirectCommandsLayoutEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyIndirectCommandsLayoutEXT, nil, args[:])
 }
 
 // CreateIndirectExecutionSetEXT wraps vkCreateIndirectExecutionSetEXT.
@@ -3351,7 +3349,7 @@ func (c *Commands) CreateIndirectExecutionSetEXT(device Device, pCreateInfo *Ind
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pIndirectExecutionSet),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createIndirectExecutionSetEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createIndirectExecutionSetEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3367,7 +3365,7 @@ func (c *Commands) DestroyIndirectExecutionSetEXT(device Device, indirectExecuti
 	if c.destroyIndirectExecutionSetEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyIndirectExecutionSetEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyIndirectExecutionSetEXT, nil, args[:])
 }
 
 // UpdateIndirectExecutionSetPipelineEXT wraps vkUpdateIndirectExecutionSetPipelineEXT.
@@ -3381,7 +3379,7 @@ func (c *Commands) UpdateIndirectExecutionSetPipelineEXT(device Device, indirect
 	if c.updateIndirectExecutionSetPipelineEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU32Ptr, c.updateIndirectExecutionSetPipelineEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU32Ptr, c.updateIndirectExecutionSetPipelineEXT, nil, args[:])
 }
 
 // UpdateIndirectExecutionSetShaderEXT wraps vkUpdateIndirectExecutionSetShaderEXT.
@@ -3395,7 +3393,7 @@ func (c *Commands) UpdateIndirectExecutionSetShaderEXT(device Device, indirectEx
 	if c.updateIndirectExecutionSetShaderEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU32Ptr, c.updateIndirectExecutionSetShaderEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU32Ptr, c.updateIndirectExecutionSetShaderEXT, nil, args[:])
 }
 
 // GetPhysicalDeviceFeatures2 wraps vkGetPhysicalDeviceFeatures2.
@@ -3407,7 +3405,7 @@ func (c *Commands) GetPhysicalDeviceFeatures2(physicalDevice PhysicalDevice, pFe
 	if c.getPhysicalDeviceFeatures2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.getPhysicalDeviceFeatures2, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.getPhysicalDeviceFeatures2, nil, args[:])
 }
 
 // GetPhysicalDeviceProperties2 wraps vkGetPhysicalDeviceProperties2.
@@ -3419,7 +3417,7 @@ func (c *Commands) GetPhysicalDeviceProperties2(physicalDevice PhysicalDevice, p
 	if c.getPhysicalDeviceProperties2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.getPhysicalDeviceProperties2, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.getPhysicalDeviceProperties2, nil, args[:])
 }
 
 // GetPhysicalDeviceFormatProperties2 wraps vkGetPhysicalDeviceFormatProperties2.
@@ -3432,7 +3430,7 @@ func (c *Commands) GetPhysicalDeviceFormatProperties2(physicalDevice PhysicalDev
 	if c.getPhysicalDeviceFormatProperties2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32Ptr, c.getPhysicalDeviceFormatProperties2, nil, args[:])
+	_, _ = call(&SigVoidHandleU32Ptr, c.getPhysicalDeviceFormatProperties2, nil, args[:])
 }
 
 // GetPhysicalDeviceImageFormatProperties2 wraps vkGetPhysicalDeviceImageFormatProperties2.
@@ -3443,7 +3441,7 @@ func (c *Commands) GetPhysicalDeviceImageFormatProperties2(physicalDevice Physic
 		unsafe.Pointer(&pImageFormatInfo),
 		unsafe.Pointer(&pImageFormatProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getPhysicalDeviceImageFormatProperties2, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getPhysicalDeviceImageFormatProperties2, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3459,7 +3457,7 @@ func (c *Commands) GetPhysicalDeviceQueueFamilyProperties2(physicalDevice Physic
 	if c.getPhysicalDeviceQueueFamilyProperties2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getPhysicalDeviceQueueFamilyProperties2, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getPhysicalDeviceQueueFamilyProperties2, nil, args[:])
 }
 
 // GetPhysicalDeviceMemoryProperties2 wraps vkGetPhysicalDeviceMemoryProperties2.
@@ -3471,7 +3469,7 @@ func (c *Commands) GetPhysicalDeviceMemoryProperties2(physicalDevice PhysicalDev
 	if c.getPhysicalDeviceMemoryProperties2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.getPhysicalDeviceMemoryProperties2, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.getPhysicalDeviceMemoryProperties2, nil, args[:])
 }
 
 // TODO: GetPhysicalDeviceSparseImageFormatProperties2 - signature not yet supported: void(handle, ptr, ptr, ptr)
@@ -3488,7 +3486,7 @@ func (c *Commands) TrimCommandPool(device Device, commandPool CommandPool, flags
 	if c.trimCommandPool == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU32, c.trimCommandPool, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU32, c.trimCommandPool, nil, args[:])
 }
 
 // GetPhysicalDeviceExternalBufferProperties wraps vkGetPhysicalDeviceExternalBufferProperties.
@@ -3501,7 +3499,7 @@ func (c *Commands) GetPhysicalDeviceExternalBufferProperties(physicalDevice Phys
 	if c.getPhysicalDeviceExternalBufferProperties == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getPhysicalDeviceExternalBufferProperties, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getPhysicalDeviceExternalBufferProperties, nil, args[:])
 }
 
 // GetMemoryWin32HandleKHR wraps vkGetMemoryWin32HandleKHR.
@@ -3512,7 +3510,7 @@ func (c *Commands) GetMemoryWin32HandleKHR(device Device, pGetWin32HandleInfo *M
 		unsafe.Pointer(&pGetWin32HandleInfo),
 		unsafe.Pointer(&pHandle),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getMemoryWin32HandleKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getMemoryWin32HandleKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3528,7 +3526,7 @@ func (c *Commands) GetMemoryFdKHR(device Device, pGetFdInfo *MemoryGetFdInfoKHR,
 		unsafe.Pointer(&pGetFdInfo),
 		unsafe.Pointer(&pFd),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getMemoryFdKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getMemoryFdKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3544,7 +3542,7 @@ func (c *Commands) GetMemoryZirconHandleFUCHSIA(device Device, pGetZirconHandleI
 		unsafe.Pointer(&pGetZirconHandleInfo),
 		unsafe.Pointer(&pZirconHandle),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getMemoryZirconHandleFUCHSIA, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getMemoryZirconHandleFUCHSIA, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3560,7 +3558,7 @@ func (c *Commands) GetMemoryRemoteAddressNV(device Device, pMemoryGetRemoteAddre
 		unsafe.Pointer(&pMemoryGetRemoteAddressInfo),
 		unsafe.Pointer(&pAddress),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getMemoryRemoteAddressNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getMemoryRemoteAddressNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3574,7 +3572,7 @@ func (c *Commands) GetMemorySciBufNV(device Device, pGetSciBufInfo *MemoryGetSci
 		unsafe.Pointer(&pGetSciBufInfo),
 		unsafe.Pointer(&pHandle),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getMemorySciBufNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getMemorySciBufNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3594,7 +3592,7 @@ func (c *Commands) GetPhysicalDeviceExternalSemaphoreProperties(physicalDevice P
 	if c.getPhysicalDeviceExternalSemaphoreProperties == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getPhysicalDeviceExternalSemaphoreProperties, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getPhysicalDeviceExternalSemaphoreProperties, nil, args[:])
 }
 
 // GetSemaphoreWin32HandleKHR wraps vkGetSemaphoreWin32HandleKHR.
@@ -3605,7 +3603,7 @@ func (c *Commands) GetSemaphoreWin32HandleKHR(device Device, pGetWin32HandleInfo
 		unsafe.Pointer(&pGetWin32HandleInfo),
 		unsafe.Pointer(&pHandle),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getSemaphoreWin32HandleKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getSemaphoreWin32HandleKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3618,7 +3616,7 @@ func (c *Commands) ImportSemaphoreWin32HandleKHR(device Device, pImportSemaphore
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pImportSemaphoreWin32HandleInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.importSemaphoreWin32HandleKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.importSemaphoreWin32HandleKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3632,7 +3630,7 @@ func (c *Commands) GetSemaphoreFdKHR(device Device, pGetFdInfo *SemaphoreGetFdIn
 		unsafe.Pointer(&pGetFdInfo),
 		unsafe.Pointer(&pFd),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getSemaphoreFdKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getSemaphoreFdKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3645,7 +3643,7 @@ func (c *Commands) ImportSemaphoreFdKHR(device Device, pImportSemaphoreFdInfo *I
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pImportSemaphoreFdInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.importSemaphoreFdKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.importSemaphoreFdKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3659,7 +3657,7 @@ func (c *Commands) GetSemaphoreZirconHandleFUCHSIA(device Device, pGetZirconHand
 		unsafe.Pointer(&pGetZirconHandleInfo),
 		unsafe.Pointer(&pZirconHandle),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getSemaphoreZirconHandleFUCHSIA, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getSemaphoreZirconHandleFUCHSIA, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3672,7 +3670,7 @@ func (c *Commands) ImportSemaphoreZirconHandleFUCHSIA(device Device, pImportSema
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pImportSemaphoreZirconHandleInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.importSemaphoreZirconHandleFUCHSIA, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.importSemaphoreZirconHandleFUCHSIA, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3688,7 +3686,7 @@ func (c *Commands) GetPhysicalDeviceExternalFenceProperties(physicalDevice Physi
 	if c.getPhysicalDeviceExternalFenceProperties == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getPhysicalDeviceExternalFenceProperties, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getPhysicalDeviceExternalFenceProperties, nil, args[:])
 }
 
 // GetFenceWin32HandleKHR wraps vkGetFenceWin32HandleKHR.
@@ -3699,7 +3697,7 @@ func (c *Commands) GetFenceWin32HandleKHR(device Device, pGetWin32HandleInfo *Fe
 		unsafe.Pointer(&pGetWin32HandleInfo),
 		unsafe.Pointer(&pHandle),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getFenceWin32HandleKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getFenceWin32HandleKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3712,7 +3710,7 @@ func (c *Commands) ImportFenceWin32HandleKHR(device Device, pImportFenceWin32Han
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pImportFenceWin32HandleInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.importFenceWin32HandleKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.importFenceWin32HandleKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3726,7 +3724,7 @@ func (c *Commands) GetFenceFdKHR(device Device, pGetFdInfo *FenceGetFdInfoKHR, p
 		unsafe.Pointer(&pGetFdInfo),
 		unsafe.Pointer(&pFd),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getFenceFdKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getFenceFdKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3739,7 +3737,7 @@ func (c *Commands) ImportFenceFdKHR(device Device, pImportFenceFdInfo *ImportFen
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pImportFenceFdInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.importFenceFdKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.importFenceFdKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3753,7 +3751,7 @@ func (c *Commands) GetFenceSciSyncFenceNV(device Device, pGetSciSyncHandleInfo *
 		unsafe.Pointer(&pGetSciSyncHandleInfo),
 		unsafe.Pointer(&pHandle),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getFenceSciSyncFenceNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getFenceSciSyncFenceNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3767,7 +3765,7 @@ func (c *Commands) GetFenceSciSyncObjNV(device Device, pGetSciSyncHandleInfo *Fe
 		unsafe.Pointer(&pGetSciSyncHandleInfo),
 		unsafe.Pointer(&pHandle),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getFenceSciSyncObjNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getFenceSciSyncObjNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3780,7 +3778,7 @@ func (c *Commands) ImportFenceSciSyncFenceNV(device Device, pImportFenceSciSyncI
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pImportFenceSciSyncInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.importFenceSciSyncFenceNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.importFenceSciSyncFenceNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3793,7 +3791,7 @@ func (c *Commands) ImportFenceSciSyncObjNV(device Device, pImportFenceSciSyncInf
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pImportFenceSciSyncInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.importFenceSciSyncObjNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.importFenceSciSyncObjNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3807,7 +3805,7 @@ func (c *Commands) GetSemaphoreSciSyncObjNV(device Device, pGetSciSyncInfo *Sema
 		unsafe.Pointer(&pGetSciSyncInfo),
 		unsafe.Pointer(&pHandle),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getSemaphoreSciSyncObjNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getSemaphoreSciSyncObjNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3820,7 +3818,7 @@ func (c *Commands) ImportSemaphoreSciSyncObjNV(device Device, pImportSemaphoreSc
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pImportSemaphoreSciSyncInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.importSemaphoreSciSyncObjNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.importSemaphoreSciSyncObjNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3837,7 +3835,7 @@ func (c *Commands) CreateSemaphoreSciSyncPoolNV(device Device, pCreateInfo *Sema
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSemaphorePool),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createSemaphoreSciSyncPoolNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createSemaphoreSciSyncPoolNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3853,7 +3851,7 @@ func (c *Commands) DestroySemaphoreSciSyncPoolNV(device Device, semaphorePool Se
 	if c.destroySemaphoreSciSyncPoolNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroySemaphoreSciSyncPoolNV, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroySemaphoreSciSyncPoolNV, nil, args[:])
 }
 
 // ReleaseDisplayEXT wraps vkReleaseDisplayEXT.
@@ -3863,7 +3861,7 @@ func (c *Commands) ReleaseDisplayEXT(physicalDevice PhysicalDevice, display Disp
 		unsafe.Pointer(&physicalDevice),
 		unsafe.Pointer(&display),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandle, c.releaseDisplayEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandle, c.releaseDisplayEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3880,7 +3878,7 @@ func (c *Commands) AcquireWinrtDisplayNV(physicalDevice PhysicalDevice, display 
 		unsafe.Pointer(&physicalDevice),
 		unsafe.Pointer(&display),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandle, c.acquireWinrtDisplayNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandle, c.acquireWinrtDisplayNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3894,7 +3892,7 @@ func (c *Commands) GetWinrtDisplayNV(physicalDevice PhysicalDevice, deviceRelati
 		unsafe.Pointer(&deviceRelativeId),
 		unsafe.Pointer(&pDisplay),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32Ptr, c.getWinrtDisplayNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32Ptr, c.getWinrtDisplayNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3908,7 +3906,7 @@ func (c *Commands) DisplayPowerControlEXT(device Device, display DisplayKHR, pDi
 		unsafe.Pointer(&display),
 		unsafe.Pointer(&pDisplayPowerInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.displayPowerControlEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.displayPowerControlEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3923,7 +3921,7 @@ func (c *Commands) RegisterDeviceEventEXT(device Device, pDeviceEventInfo *Devic
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pFence),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.registerDeviceEventEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.registerDeviceEventEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3941,7 +3939,7 @@ func (c *Commands) GetPhysicalDeviceSurfaceCapabilities2EXT(physicalDevice Physi
 		unsafe.Pointer(&surface),
 		unsafe.Pointer(&pSurfaceCapabilities),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.getPhysicalDeviceSurfaceCapabilities2EXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.getPhysicalDeviceSurfaceCapabilities2EXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3955,7 +3953,7 @@ func (c *Commands) EnumeratePhysicalDeviceGroups(instance Instance, pPhysicalDev
 		unsafe.Pointer(&pPhysicalDeviceGroupCount),
 		unsafe.Pointer(&pPhysicalDeviceGroupProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.enumeratePhysicalDeviceGroups, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.enumeratePhysicalDeviceGroups, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3971,7 +3969,7 @@ func (c *Commands) BindBufferMemory2(device Device, bindInfoCount uint32, pBindI
 		unsafe.Pointer(&bindInfoCount),
 		unsafe.Pointer(&pBindInfos),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32Ptr, c.bindBufferMemory2, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32Ptr, c.bindBufferMemory2, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -3985,7 +3983,7 @@ func (c *Commands) BindImageMemory2(device Device, bindInfoCount uint32, pBindIn
 		unsafe.Pointer(&bindInfoCount),
 		unsafe.Pointer(&pBindInfos),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32Ptr, c.bindImageMemory2, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32Ptr, c.bindImageMemory2, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4000,7 +3998,7 @@ func (c *Commands) CmdSetDeviceMask(commandBuffer CommandBuffer, deviceMask uint
 	if c.cmdSetDeviceMask == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetDeviceMask, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetDeviceMask, nil, args[:])
 }
 
 // GetDeviceGroupPresentCapabilitiesKHR wraps vkGetDeviceGroupPresentCapabilitiesKHR.
@@ -4010,7 +4008,7 @@ func (c *Commands) GetDeviceGroupPresentCapabilitiesKHR(device Device, pDeviceGr
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pDeviceGroupPresentCapabilities),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.getDeviceGroupPresentCapabilitiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.getDeviceGroupPresentCapabilitiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4024,7 +4022,7 @@ func (c *Commands) GetDeviceGroupSurfacePresentModesKHR(device Device, surface S
 		unsafe.Pointer(&surface),
 		unsafe.Pointer(&pModes),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.getDeviceGroupSurfacePresentModesKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.getDeviceGroupSurfacePresentModesKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4038,7 +4036,7 @@ func (c *Commands) AcquireNextImage2KHR(device Device, pAcquireInfo *AcquireNext
 		unsafe.Pointer(&pAcquireInfo),
 		unsafe.Pointer(&pImageIndex),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.acquireNextImage2KHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.acquireNextImage2KHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4055,7 +4053,7 @@ func (c *Commands) GetPhysicalDevicePresentRectanglesKHR(physicalDevice Physical
 		unsafe.Pointer(&pRectCount),
 		unsafe.Pointer(&pRects),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtrPtr, c.getPhysicalDevicePresentRectanglesKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtrPtr, c.getPhysicalDevicePresentRectanglesKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4070,7 +4068,7 @@ func (c *Commands) CreateDescriptorUpdateTemplate(device Device, pCreateInfo *De
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pDescriptorUpdateTemplate),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createDescriptorUpdateTemplate, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createDescriptorUpdateTemplate, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4086,7 +4084,7 @@ func (c *Commands) DestroyDescriptorUpdateTemplate(device Device, descriptorUpda
 	if c.destroyDescriptorUpdateTemplate == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyDescriptorUpdateTemplate, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyDescriptorUpdateTemplate, nil, args[:])
 }
 
 // TODO: UpdateDescriptorSetWithTemplate - signature not yet supported: void(handle, handle, handle, ptr)
@@ -4103,7 +4101,7 @@ func (c *Commands) CmdPushDescriptorSetWithTemplate(commandBuffer CommandBuffer,
 	if c.cmdPushDescriptorSetWithTemplate == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidCmdCopyBuffer, c.cmdPushDescriptorSetWithTemplate, nil, args[:])
+	_, _ = call(&SigVoidCmdCopyBuffer, c.cmdPushDescriptorSetWithTemplate, nil, args[:])
 }
 
 // TODO: SetHdrMetadataEXT - signature not yet supported: void(handle, u32, ptr, ptr)
@@ -4115,7 +4113,7 @@ func (c *Commands) GetSwapchainStatusKHR(device Device, swapchain SwapchainKHR) 
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&swapchain),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandle, c.getSwapchainStatusKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandle, c.getSwapchainStatusKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4129,7 +4127,7 @@ func (c *Commands) GetRefreshCycleDurationGOOGLE(device Device, swapchain Swapch
 		unsafe.Pointer(&swapchain),
 		unsafe.Pointer(&pDisplayTimingProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.getRefreshCycleDurationGOOGLE, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.getRefreshCycleDurationGOOGLE, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4144,7 +4142,7 @@ func (c *Commands) GetPastPresentationTimingGOOGLE(device Device, swapchain Swap
 		unsafe.Pointer(&pPresentationTimingCount),
 		unsafe.Pointer(&pPresentationTimings),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtrPtr, c.getPastPresentationTimingGOOGLE, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtrPtr, c.getPastPresentationTimingGOOGLE, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4159,7 +4157,7 @@ func (c *Commands) CreateIOSSurfaceMVK(instance Instance, pCreateInfo *IOSSurfac
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSurface),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createIOSSurfaceMVK, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createIOSSurfaceMVK, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4174,7 +4172,7 @@ func (c *Commands) CreateMacOSSurfaceMVK(instance Instance, pCreateInfo *MacOSSu
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSurface),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createMacOSSurfaceMVK, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createMacOSSurfaceMVK, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4189,7 +4187,7 @@ func (c *Commands) CreateMetalSurfaceEXT(instance Instance, pCreateInfo *MetalSu
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSurface),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createMetalSurfaceEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createMetalSurfaceEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4206,7 +4204,7 @@ func (c *Commands) CmdSetViewportWScalingNV(commandBuffer CommandBuffer, firstVi
 	if c.cmdSetViewportWScalingNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32U32Ptr, c.cmdSetViewportWScalingNV, nil, args[:])
+	_, _ = call(&SigVoidHandleU32U32Ptr, c.cmdSetViewportWScalingNV, nil, args[:])
 }
 
 // CmdSetDiscardRectangleEXT wraps vkCmdSetDiscardRectangleEXT.
@@ -4220,7 +4218,7 @@ func (c *Commands) CmdSetDiscardRectangleEXT(commandBuffer CommandBuffer, firstD
 	if c.cmdSetDiscardRectangleEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32U32Ptr, c.cmdSetDiscardRectangleEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32U32Ptr, c.cmdSetDiscardRectangleEXT, nil, args[:])
 }
 
 // CmdSetDiscardRectangleEnableEXT wraps vkCmdSetDiscardRectangleEnableEXT.
@@ -4232,7 +4230,7 @@ func (c *Commands) CmdSetDiscardRectangleEnableEXT(commandBuffer CommandBuffer, 
 	if c.cmdSetDiscardRectangleEnableEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetDiscardRectangleEnableEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetDiscardRectangleEnableEXT, nil, args[:])
 }
 
 // CmdSetDiscardRectangleModeEXT wraps vkCmdSetDiscardRectangleModeEXT.
@@ -4244,7 +4242,7 @@ func (c *Commands) CmdSetDiscardRectangleModeEXT(commandBuffer CommandBuffer, di
 	if c.cmdSetDiscardRectangleModeEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandle, c.cmdSetDiscardRectangleModeEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleHandle, c.cmdSetDiscardRectangleModeEXT, nil, args[:])
 }
 
 // CmdSetSampleLocationsEXT wraps vkCmdSetSampleLocationsEXT.
@@ -4256,7 +4254,7 @@ func (c *Commands) CmdSetSampleLocationsEXT(commandBuffer CommandBuffer, pSample
 	if c.cmdSetSampleLocationsEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdSetSampleLocationsEXT, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdSetSampleLocationsEXT, nil, args[:])
 }
 
 // GetPhysicalDeviceMultisamplePropertiesEXT wraps vkGetPhysicalDeviceMultisamplePropertiesEXT.
@@ -4269,7 +4267,7 @@ func (c *Commands) GetPhysicalDeviceMultisamplePropertiesEXT(physicalDevice Phys
 	if c.getPhysicalDeviceMultisamplePropertiesEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32Ptr, c.getPhysicalDeviceMultisamplePropertiesEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32Ptr, c.getPhysicalDeviceMultisamplePropertiesEXT, nil, args[:])
 }
 
 // GetPhysicalDeviceSurfaceCapabilities2KHR wraps vkGetPhysicalDeviceSurfaceCapabilities2KHR.
@@ -4280,7 +4278,7 @@ func (c *Commands) GetPhysicalDeviceSurfaceCapabilities2KHR(physicalDevice Physi
 		unsafe.Pointer(&pSurfaceInfo),
 		unsafe.Pointer(&pSurfaceCapabilities),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getPhysicalDeviceSurfaceCapabilities2KHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getPhysicalDeviceSurfaceCapabilities2KHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4295,7 +4293,7 @@ func (c *Commands) GetPhysicalDeviceSurfaceFormats2KHR(physicalDevice PhysicalDe
 		unsafe.Pointer(&pSurfaceFormatCount),
 		unsafe.Pointer(&pSurfaceFormats),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.getPhysicalDeviceSurfaceFormats2KHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.getPhysicalDeviceSurfaceFormats2KHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4309,7 +4307,7 @@ func (c *Commands) GetPhysicalDeviceDisplayProperties2KHR(physicalDevice Physica
 		unsafe.Pointer(&pPropertyCount),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getPhysicalDeviceDisplayProperties2KHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getPhysicalDeviceDisplayProperties2KHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4323,7 +4321,7 @@ func (c *Commands) GetPhysicalDeviceDisplayPlaneProperties2KHR(physicalDevice Ph
 		unsafe.Pointer(&pPropertyCount),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getPhysicalDeviceDisplayPlaneProperties2KHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getPhysicalDeviceDisplayPlaneProperties2KHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4338,7 +4336,7 @@ func (c *Commands) GetDisplayModeProperties2KHR(physicalDevice PhysicalDevice, d
 		unsafe.Pointer(&pPropertyCount),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtrPtr, c.getDisplayModeProperties2KHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtrPtr, c.getDisplayModeProperties2KHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4352,7 +4350,7 @@ func (c *Commands) GetDisplayPlaneCapabilities2KHR(physicalDevice PhysicalDevice
 		unsafe.Pointer(&pDisplayPlaneInfo),
 		unsafe.Pointer(&pCapabilities),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getDisplayPlaneCapabilities2KHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getDisplayPlaneCapabilities2KHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4368,7 +4366,7 @@ func (c *Commands) GetBufferMemoryRequirements2(device Device, pInfo *BufferMemo
 	if c.getBufferMemoryRequirements2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getBufferMemoryRequirements2, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getBufferMemoryRequirements2, nil, args[:])
 }
 
 // GetImageMemoryRequirements2 wraps vkGetImageMemoryRequirements2.
@@ -4381,7 +4379,7 @@ func (c *Commands) GetImageMemoryRequirements2(device Device, pInfo *ImageMemory
 	if c.getImageMemoryRequirements2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getImageMemoryRequirements2, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getImageMemoryRequirements2, nil, args[:])
 }
 
 // TODO: GetImageSparseMemoryRequirements2 - signature not yet supported: void(handle, ptr, ptr, ptr)
@@ -4396,7 +4394,7 @@ func (c *Commands) GetDeviceBufferMemoryRequirements(device Device, pInfo *Devic
 	if c.getDeviceBufferMemoryRequirements == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getDeviceBufferMemoryRequirements, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getDeviceBufferMemoryRequirements, nil, args[:])
 }
 
 // GetDeviceImageMemoryRequirements wraps vkGetDeviceImageMemoryRequirements.
@@ -4409,7 +4407,7 @@ func (c *Commands) GetDeviceImageMemoryRequirements(device Device, pInfo *Device
 	if c.getDeviceImageMemoryRequirements == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getDeviceImageMemoryRequirements, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getDeviceImageMemoryRequirements, nil, args[:])
 }
 
 // TODO: GetDeviceImageSparseMemoryRequirements - signature not yet supported: void(handle, ptr, ptr, ptr)
@@ -4423,7 +4421,7 @@ func (c *Commands) CreateSamplerYcbcrConversion(device Device, pCreateInfo *Samp
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pYcbcrConversion),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createSamplerYcbcrConversion, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createSamplerYcbcrConversion, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4439,7 +4437,7 @@ func (c *Commands) DestroySamplerYcbcrConversion(device Device, ycbcrConversion 
 	if c.destroySamplerYcbcrConversion == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroySamplerYcbcrConversion, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroySamplerYcbcrConversion, nil, args[:])
 }
 
 // GetDeviceQueue2 wraps vkGetDeviceQueue2.
@@ -4452,7 +4450,7 @@ func (c *Commands) GetDeviceQueue2(device Device, pQueueInfo *DeviceQueueInfo2, 
 	if c.getDeviceQueue2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getDeviceQueue2, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getDeviceQueue2, nil, args[:])
 }
 
 // CreateValidationCacheEXT wraps vkCreateValidationCacheEXT.
@@ -4464,7 +4462,7 @@ func (c *Commands) CreateValidationCacheEXT(device Device, pCreateInfo *Validati
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pValidationCache),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createValidationCacheEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createValidationCacheEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4480,7 +4478,7 @@ func (c *Commands) DestroyValidationCacheEXT(device Device, validationCache Vali
 	if c.destroyValidationCacheEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyValidationCacheEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyValidationCacheEXT, nil, args[:])
 }
 
 // GetValidationCacheDataEXT wraps vkGetValidationCacheDataEXT.
@@ -4492,7 +4490,7 @@ func (c *Commands) GetValidationCacheDataEXT(device Device, validationCache Vali
 		unsafe.Pointer(&pDataSize),
 		unsafe.Pointer(&pData),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtrPtr, c.getValidationCacheDataEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtrPtr, c.getValidationCacheDataEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4507,7 +4505,7 @@ func (c *Commands) MergeValidationCachesEXT(device Device, dstCache ValidationCa
 		unsafe.Pointer(&srcCacheCount),
 		unsafe.Pointer(&pSrcCaches),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandleU32Ptr, c.mergeValidationCachesEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandleU32Ptr, c.mergeValidationCachesEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4523,7 +4521,7 @@ func (c *Commands) GetDescriptorSetLayoutSupport(device Device, pCreateInfo *Des
 	if c.getDescriptorSetLayoutSupport == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getDescriptorSetLayoutSupport, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getDescriptorSetLayoutSupport, nil, args[:])
 }
 
 // TODO: GetSwapchainGrallocUsageANDROID - signature not yet supported: Result(handle, u32, u32, ptr)
@@ -4546,7 +4544,7 @@ func (c *Commands) SetLocalDimmingAMD(device Device, swapChain SwapchainKHR, loc
 	if c.setLocalDimmingAMD == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU32, c.setLocalDimmingAMD, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU32, c.setLocalDimmingAMD, nil, args[:])
 }
 
 // GetPhysicalDeviceCalibrateableTimeDomainsKHR wraps vkGetPhysicalDeviceCalibrateableTimeDomainsKHR.
@@ -4557,7 +4555,7 @@ func (c *Commands) GetPhysicalDeviceCalibrateableTimeDomainsKHR(physicalDevice P
 		unsafe.Pointer(&pTimeDomainCount),
 		unsafe.Pointer(&pTimeDomains),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getPhysicalDeviceCalibrateableTimeDomainsKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getPhysicalDeviceCalibrateableTimeDomainsKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4573,7 +4571,7 @@ func (c *Commands) GetCalibratedTimestampsKHR(device Device, timestampCount uint
 		unsafe.Pointer(&pTimestamps),
 		unsafe.Pointer(&pMaxDeviation),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32PtrPtrPtr, c.getCalibratedTimestampsKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32PtrPtrPtr, c.getCalibratedTimestampsKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4586,7 +4584,7 @@ func (c *Commands) SetDebugUtilsObjectNameEXT(device Device, pNameInfo *DebugUti
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pNameInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.setDebugUtilsObjectNameEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.setDebugUtilsObjectNameEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4599,7 +4597,7 @@ func (c *Commands) SetDebugUtilsObjectTagEXT(device Device, pTagInfo *DebugUtils
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pTagInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.setDebugUtilsObjectTagEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.setDebugUtilsObjectTagEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4614,7 +4612,7 @@ func (c *Commands) QueueBeginDebugUtilsLabelEXT(queue Queue, pLabelInfo *DebugUt
 	if c.queueBeginDebugUtilsLabelEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.queueBeginDebugUtilsLabelEXT, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.queueBeginDebugUtilsLabelEXT, nil, args[:])
 }
 
 // QueueEndDebugUtilsLabelEXT wraps vkQueueEndDebugUtilsLabelEXT.
@@ -4625,7 +4623,7 @@ func (c *Commands) QueueEndDebugUtilsLabelEXT(queue Queue) {
 	if c.queueEndDebugUtilsLabelEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandle, c.queueEndDebugUtilsLabelEXT, nil, args[:])
+	_, _ = call(&SigVoidHandle, c.queueEndDebugUtilsLabelEXT, nil, args[:])
 }
 
 // QueueInsertDebugUtilsLabelEXT wraps vkQueueInsertDebugUtilsLabelEXT.
@@ -4637,7 +4635,7 @@ func (c *Commands) QueueInsertDebugUtilsLabelEXT(queue Queue, pLabelInfo *DebugU
 	if c.queueInsertDebugUtilsLabelEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.queueInsertDebugUtilsLabelEXT, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.queueInsertDebugUtilsLabelEXT, nil, args[:])
 }
 
 // CmdBeginDebugUtilsLabelEXT wraps vkCmdBeginDebugUtilsLabelEXT.
@@ -4649,7 +4647,7 @@ func (c *Commands) CmdBeginDebugUtilsLabelEXT(commandBuffer CommandBuffer, pLabe
 	if c.cmdBeginDebugUtilsLabelEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdBeginDebugUtilsLabelEXT, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdBeginDebugUtilsLabelEXT, nil, args[:])
 }
 
 // CmdEndDebugUtilsLabelEXT wraps vkCmdEndDebugUtilsLabelEXT.
@@ -4660,7 +4658,7 @@ func (c *Commands) CmdEndDebugUtilsLabelEXT(commandBuffer CommandBuffer) {
 	if c.cmdEndDebugUtilsLabelEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandle, c.cmdEndDebugUtilsLabelEXT, nil, args[:])
+	_, _ = call(&SigVoidHandle, c.cmdEndDebugUtilsLabelEXT, nil, args[:])
 }
 
 // CmdInsertDebugUtilsLabelEXT wraps vkCmdInsertDebugUtilsLabelEXT.
@@ -4672,7 +4670,7 @@ func (c *Commands) CmdInsertDebugUtilsLabelEXT(commandBuffer CommandBuffer, pLab
 	if c.cmdInsertDebugUtilsLabelEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdInsertDebugUtilsLabelEXT, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdInsertDebugUtilsLabelEXT, nil, args[:])
 }
 
 // CreateDebugUtilsMessengerEXT wraps vkCreateDebugUtilsMessengerEXT.
@@ -4684,7 +4682,7 @@ func (c *Commands) CreateDebugUtilsMessengerEXT(instance Instance, pCreateInfo *
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pMessenger),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createDebugUtilsMessengerEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createDebugUtilsMessengerEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4700,7 +4698,7 @@ func (c *Commands) DestroyDebugUtilsMessengerEXT(instance Instance, messenger De
 	if c.destroyDebugUtilsMessengerEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyDebugUtilsMessengerEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyDebugUtilsMessengerEXT, nil, args[:])
 }
 
 // SubmitDebugUtilsMessageEXT wraps vkSubmitDebugUtilsMessageEXT.
@@ -4714,7 +4712,7 @@ func (c *Commands) SubmitDebugUtilsMessageEXT(instance Instance, messageSeverity
 	if c.submitDebugUtilsMessageEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU32Ptr, c.submitDebugUtilsMessageEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU32Ptr, c.submitDebugUtilsMessageEXT, nil, args[:])
 }
 
 // GetMemoryHostPointerPropertiesEXT wraps vkGetMemoryHostPointerPropertiesEXT.
@@ -4726,7 +4724,7 @@ func (c *Commands) GetMemoryHostPointerPropertiesEXT(device Device, handleType E
 		unsafe.Pointer(&pHostPointer),
 		unsafe.Pointer(&pMemoryHostPointerProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtrPtr, c.getMemoryHostPointerPropertiesEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtrPtr, c.getMemoryHostPointerPropertiesEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4743,7 +4741,7 @@ func (c *Commands) CreateRenderPass2(device Device, pCreateInfo *RenderPassCreat
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pRenderPass),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createRenderPass2, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createRenderPass2, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4759,7 +4757,7 @@ func (c *Commands) CmdBeginRenderPass2(commandBuffer CommandBuffer, pRenderPassB
 	if c.cmdBeginRenderPass2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.cmdBeginRenderPass2, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.cmdBeginRenderPass2, nil, args[:])
 }
 
 // CmdNextSubpass2 wraps vkCmdNextSubpass2.
@@ -4772,7 +4770,7 @@ func (c *Commands) CmdNextSubpass2(commandBuffer CommandBuffer, pSubpassBeginInf
 	if c.cmdNextSubpass2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.cmdNextSubpass2, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.cmdNextSubpass2, nil, args[:])
 }
 
 // CmdEndRenderPass2 wraps vkCmdEndRenderPass2.
@@ -4784,7 +4782,7 @@ func (c *Commands) CmdEndRenderPass2(commandBuffer CommandBuffer, pSubpassEndInf
 	if c.cmdEndRenderPass2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdEndRenderPass2, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdEndRenderPass2, nil, args[:])
 }
 
 // GetSemaphoreCounterValue wraps vkGetSemaphoreCounterValue.
@@ -4795,7 +4793,7 @@ func (c *Commands) GetSemaphoreCounterValue(device Device, semaphore Semaphore, 
 		unsafe.Pointer(&semaphore),
 		unsafe.Pointer(&pValue),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.getSemaphoreCounterValue, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.getSemaphoreCounterValue, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4810,7 +4808,7 @@ func (c *Commands) SignalSemaphore(device Device, pSignalInfo *SemaphoreSignalIn
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pSignalInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.signalSemaphore, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.signalSemaphore, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4824,7 +4822,7 @@ func (c *Commands) GetAndroidHardwareBufferPropertiesANDROID(device Device, buff
 		unsafe.Pointer(&buffer),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getAndroidHardwareBufferPropertiesANDROID, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getAndroidHardwareBufferPropertiesANDROID, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4838,7 +4836,7 @@ func (c *Commands) GetMemoryAndroidHardwareBufferANDROID(device Device, pInfo *M
 		unsafe.Pointer(&pInfo),
 		unsafe.Pointer(&pBuffer),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getMemoryAndroidHardwareBufferANDROID, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getMemoryAndroidHardwareBufferANDROID, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -4857,7 +4855,7 @@ func (c *Commands) CmdSetCheckpointNV(commandBuffer CommandBuffer, pCheckpointMa
 	if c.cmdSetCheckpointNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdSetCheckpointNV, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdSetCheckpointNV, nil, args[:])
 }
 
 // GetQueueCheckpointDataNV wraps vkGetQueueCheckpointDataNV.
@@ -4870,7 +4868,7 @@ func (c *Commands) GetQueueCheckpointDataNV(queue Queue, pCheckpointDataCount *u
 	if c.getQueueCheckpointDataNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getQueueCheckpointDataNV, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getQueueCheckpointDataNV, nil, args[:])
 }
 
 // TODO: CmdBindTransformFeedbackBuffersEXT - signature not yet supported: void(handle, u32, u32, ptr, ptr, ptr)
@@ -4887,7 +4885,7 @@ func (c *Commands) CmdBeginTransformFeedbackEXT(commandBuffer CommandBuffer, fir
 	if c.cmdBeginTransformFeedbackEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32U32PtrPtr, c.cmdBeginTransformFeedbackEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32U32PtrPtr, c.cmdBeginTransformFeedbackEXT, nil, args[:])
 }
 
 // CmdEndTransformFeedbackEXT wraps vkCmdEndTransformFeedbackEXT.
@@ -4902,7 +4900,7 @@ func (c *Commands) CmdEndTransformFeedbackEXT(commandBuffer CommandBuffer, first
 	if c.cmdEndTransformFeedbackEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32U32PtrPtr, c.cmdEndTransformFeedbackEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32U32PtrPtr, c.cmdEndTransformFeedbackEXT, nil, args[:])
 }
 
 // TODO: CmdBeginQueryIndexedEXT - signature not yet supported: void(handle, handle, u32, u32, u32)
@@ -4918,7 +4916,7 @@ func (c *Commands) CmdEndQueryIndexedEXT(commandBuffer CommandBuffer, queryPool 
 	if c.cmdEndQueryIndexedEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU32U32, c.cmdEndQueryIndexedEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU32U32, c.cmdEndQueryIndexedEXT, nil, args[:])
 }
 
 // TODO: CmdDrawIndirectByteCountEXT - signature not yet supported: void(handle, u32, u32, handle, u64, u32, u32)
@@ -4934,7 +4932,7 @@ func (c *Commands) CmdSetExclusiveScissorNV(commandBuffer CommandBuffer, firstEx
 	if c.cmdSetExclusiveScissorNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32U32Ptr, c.cmdSetExclusiveScissorNV, nil, args[:])
+	_, _ = call(&SigVoidHandleU32U32Ptr, c.cmdSetExclusiveScissorNV, nil, args[:])
 }
 
 // CmdSetExclusiveScissorEnableNV wraps vkCmdSetExclusiveScissorEnableNV.
@@ -4948,7 +4946,7 @@ func (c *Commands) CmdSetExclusiveScissorEnableNV(commandBuffer CommandBuffer, f
 	if c.cmdSetExclusiveScissorEnableNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32U32Ptr, c.cmdSetExclusiveScissorEnableNV, nil, args[:])
+	_, _ = call(&SigVoidHandleU32U32Ptr, c.cmdSetExclusiveScissorEnableNV, nil, args[:])
 }
 
 // CmdBindShadingRateImageNV wraps vkCmdBindShadingRateImageNV.
@@ -4961,7 +4959,7 @@ func (c *Commands) CmdBindShadingRateImageNV(commandBuffer CommandBuffer, imageV
 	if c.cmdBindShadingRateImageNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU32, c.cmdBindShadingRateImageNV, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU32, c.cmdBindShadingRateImageNV, nil, args[:])
 }
 
 // CmdSetViewportShadingRatePaletteNV wraps vkCmdSetViewportShadingRatePaletteNV.
@@ -4975,7 +4973,7 @@ func (c *Commands) CmdSetViewportShadingRatePaletteNV(commandBuffer CommandBuffe
 	if c.cmdSetViewportShadingRatePaletteNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32U32Ptr, c.cmdSetViewportShadingRatePaletteNV, nil, args[:])
+	_, _ = call(&SigVoidHandleU32U32Ptr, c.cmdSetViewportShadingRatePaletteNV, nil, args[:])
 }
 
 // CmdSetCoarseSampleOrderNV wraps vkCmdSetCoarseSampleOrderNV.
@@ -4989,7 +4987,7 @@ func (c *Commands) CmdSetCoarseSampleOrderNV(commandBuffer CommandBuffer, sample
 	if c.cmdSetCoarseSampleOrderNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU32Ptr, c.cmdSetCoarseSampleOrderNV, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU32Ptr, c.cmdSetCoarseSampleOrderNV, nil, args[:])
 }
 
 // CmdDrawMeshTasksNV wraps vkCmdDrawMeshTasksNV.
@@ -5002,7 +5000,7 @@ func (c *Commands) CmdDrawMeshTasksNV(commandBuffer CommandBuffer, taskCount uin
 	if c.cmdDrawMeshTasksNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32U32, c.cmdDrawMeshTasksNV, nil, args[:])
+	_, _ = call(&SigVoidHandleU32U32, c.cmdDrawMeshTasksNV, nil, args[:])
 }
 
 // CmdDrawMeshTasksIndirectNV wraps vkCmdDrawMeshTasksIndirectNV.
@@ -5017,7 +5015,7 @@ func (c *Commands) CmdDrawMeshTasksIndirectNV(commandBuffer CommandBuffer, buffe
 	if c.cmdDrawMeshTasksIndirectNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU64U32U32, c.cmdDrawMeshTasksIndirectNV, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU64U32U32, c.cmdDrawMeshTasksIndirectNV, nil, args[:])
 }
 
 // TODO: CmdDrawMeshTasksIndirectCountNV - signature not yet supported: void(handle, handle, u64, handle, u64, u32, u32)
@@ -5033,7 +5031,7 @@ func (c *Commands) CmdDrawMeshTasksEXT(commandBuffer CommandBuffer, groupCountX 
 	if c.cmdDrawMeshTasksEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32x3, c.cmdDrawMeshTasksEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32x3, c.cmdDrawMeshTasksEXT, nil, args[:])
 }
 
 // CmdDrawMeshTasksIndirectEXT wraps vkCmdDrawMeshTasksIndirectEXT.
@@ -5048,7 +5046,7 @@ func (c *Commands) CmdDrawMeshTasksIndirectEXT(commandBuffer CommandBuffer, buff
 	if c.cmdDrawMeshTasksIndirectEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU64U32U32, c.cmdDrawMeshTasksIndirectEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU64U32U32, c.cmdDrawMeshTasksIndirectEXT, nil, args[:])
 }
 
 // TODO: CmdDrawMeshTasksIndirectCountEXT - signature not yet supported: void(handle, handle, u64, handle, u64, u32, u32)
@@ -5061,7 +5059,7 @@ func (c *Commands) CompileDeferredNV(device Device, pipeline Pipeline, shader ui
 		unsafe.Pointer(&pipeline),
 		unsafe.Pointer(&shader),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandleU32, c.compileDeferredNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandleU32, c.compileDeferredNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5076,7 +5074,7 @@ func (c *Commands) CreateAccelerationStructureNV(device Device, pCreateInfo *Acc
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pAccelerationStructure),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createAccelerationStructureNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createAccelerationStructureNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5092,7 +5090,7 @@ func (c *Commands) CmdBindInvocationMaskHUAWEI(commandBuffer CommandBuffer, imag
 	if c.cmdBindInvocationMaskHUAWEI == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU32, c.cmdBindInvocationMaskHUAWEI, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU32, c.cmdBindInvocationMaskHUAWEI, nil, args[:])
 }
 
 // DestroyAccelerationStructureKHR wraps vkDestroyAccelerationStructureKHR.
@@ -5105,7 +5103,7 @@ func (c *Commands) DestroyAccelerationStructureKHR(device Device, accelerationSt
 	if c.destroyAccelerationStructureKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyAccelerationStructureKHR, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyAccelerationStructureKHR, nil, args[:])
 }
 
 // DestroyAccelerationStructureNV wraps vkDestroyAccelerationStructureNV.
@@ -5118,7 +5116,7 @@ func (c *Commands) DestroyAccelerationStructureNV(device Device, accelerationStr
 	if c.destroyAccelerationStructureNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyAccelerationStructureNV, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyAccelerationStructureNV, nil, args[:])
 }
 
 // GetAccelerationStructureMemoryRequirementsNV wraps vkGetAccelerationStructureMemoryRequirementsNV.
@@ -5131,7 +5129,7 @@ func (c *Commands) GetAccelerationStructureMemoryRequirementsNV(device Device, p
 	if c.getAccelerationStructureMemoryRequirementsNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getAccelerationStructureMemoryRequirementsNV, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getAccelerationStructureMemoryRequirementsNV, nil, args[:])
 }
 
 // BindAccelerationStructureMemoryNV wraps vkBindAccelerationStructureMemoryNV.
@@ -5142,7 +5140,7 @@ func (c *Commands) BindAccelerationStructureMemoryNV(device Device, bindInfoCoun
 		unsafe.Pointer(&bindInfoCount),
 		unsafe.Pointer(&pBindInfos),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32Ptr, c.bindAccelerationStructureMemoryNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32Ptr, c.bindAccelerationStructureMemoryNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5159,7 +5157,7 @@ func (c *Commands) CmdCopyAccelerationStructureKHR(commandBuffer CommandBuffer, 
 	if c.cmdCopyAccelerationStructureKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdCopyAccelerationStructureKHR, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdCopyAccelerationStructureKHR, nil, args[:])
 }
 
 // CopyAccelerationStructureKHR wraps vkCopyAccelerationStructureKHR.
@@ -5170,7 +5168,7 @@ func (c *Commands) CopyAccelerationStructureKHR(device Device, deferredOperation
 		unsafe.Pointer(&deferredOperation),
 		unsafe.Pointer(&pInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.copyAccelerationStructureKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.copyAccelerationStructureKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5185,7 +5183,7 @@ func (c *Commands) CmdCopyAccelerationStructureToMemoryKHR(commandBuffer Command
 	if c.cmdCopyAccelerationStructureToMemoryKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdCopyAccelerationStructureToMemoryKHR, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdCopyAccelerationStructureToMemoryKHR, nil, args[:])
 }
 
 // CopyAccelerationStructureToMemoryKHR wraps vkCopyAccelerationStructureToMemoryKHR.
@@ -5196,7 +5194,7 @@ func (c *Commands) CopyAccelerationStructureToMemoryKHR(device Device, deferredO
 		unsafe.Pointer(&deferredOperation),
 		unsafe.Pointer(&pInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.copyAccelerationStructureToMemoryKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.copyAccelerationStructureToMemoryKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5211,7 +5209,7 @@ func (c *Commands) CmdCopyMemoryToAccelerationStructureKHR(commandBuffer Command
 	if c.cmdCopyMemoryToAccelerationStructureKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdCopyMemoryToAccelerationStructureKHR, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdCopyMemoryToAccelerationStructureKHR, nil, args[:])
 }
 
 // CopyMemoryToAccelerationStructureKHR wraps vkCopyMemoryToAccelerationStructureKHR.
@@ -5222,7 +5220,7 @@ func (c *Commands) CopyMemoryToAccelerationStructureKHR(device Device, deferredO
 		unsafe.Pointer(&deferredOperation),
 		unsafe.Pointer(&pInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.copyMemoryToAccelerationStructureKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.copyMemoryToAccelerationStructureKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5257,7 +5255,7 @@ func (c *Commands) CreateRayTracingPipelinesNV(device Device, pipelineCache Pipe
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pPipelines),
 	}
-	if _, err := ffi.CallFunction(&SigResultCreatePipelines, c.createRayTracingPipelinesNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultCreatePipelines, c.createRayTracingPipelinesNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5273,7 +5271,7 @@ func (c *Commands) GetPhysicalDeviceCooperativeMatrixPropertiesNV(physicalDevice
 		unsafe.Pointer(&pPropertyCount),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getPhysicalDeviceCooperativeMatrixPropertiesNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getPhysicalDeviceCooperativeMatrixPropertiesNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5293,7 +5291,7 @@ func (c *Commands) GetClusterAccelerationStructureBuildSizesNV(device Device, pI
 	if c.getClusterAccelerationStructureBuildSizesNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getClusterAccelerationStructureBuildSizesNV, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getClusterAccelerationStructureBuildSizesNV, nil, args[:])
 }
 
 // CmdBuildClusterAccelerationStructureIndirectNV wraps vkCmdBuildClusterAccelerationStructureIndirectNV.
@@ -5305,7 +5303,7 @@ func (c *Commands) CmdBuildClusterAccelerationStructureIndirectNV(commandBuffer 
 	if c.cmdBuildClusterAccelerationStructureIndirectNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdBuildClusterAccelerationStructureIndirectNV, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdBuildClusterAccelerationStructureIndirectNV, nil, args[:])
 }
 
 // GetDeviceAccelerationStructureCompatibilityKHR wraps vkGetDeviceAccelerationStructureCompatibilityKHR.
@@ -5318,7 +5316,7 @@ func (c *Commands) GetDeviceAccelerationStructureCompatibilityKHR(device Device,
 	if c.getDeviceAccelerationStructureCompatibilityKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getDeviceAccelerationStructureCompatibilityKHR, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getDeviceAccelerationStructureCompatibilityKHR, nil, args[:])
 }
 
 // TODO: GetRayTracingShaderGroupStackSizeKHR - signature not yet supported: other(handle, handle, u32, handle)
@@ -5332,7 +5330,7 @@ func (c *Commands) CmdSetRayTracingPipelineStackSizeKHR(commandBuffer CommandBuf
 	if c.cmdSetRayTracingPipelineStackSizeKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetRayTracingPipelineStackSizeKHR, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetRayTracingPipelineStackSizeKHR, nil, args[:])
 }
 
 // TODO: GetImageViewHandleNVX - signature not yet supported: other(handle, ptr)
@@ -5347,7 +5345,7 @@ func (c *Commands) GetImageViewAddressNVX(device Device, imageView ImageView, pP
 		unsafe.Pointer(&imageView),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.getImageViewAddressNVX, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.getImageViewAddressNVX, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5362,7 +5360,7 @@ func (c *Commands) GetPhysicalDeviceSurfacePresentModes2EXT(physicalDevice Physi
 		unsafe.Pointer(&pPresentModeCount),
 		unsafe.Pointer(&pPresentModes),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.getPhysicalDeviceSurfacePresentModes2EXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.getPhysicalDeviceSurfacePresentModes2EXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5376,7 +5374,7 @@ func (c *Commands) GetDeviceGroupSurfacePresentModes2EXT(device Device, pSurface
 		unsafe.Pointer(&pSurfaceInfo),
 		unsafe.Pointer(&pModes),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getDeviceGroupSurfacePresentModes2EXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getDeviceGroupSurfacePresentModes2EXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5389,7 +5387,7 @@ func (c *Commands) AcquireFullScreenExclusiveModeEXT(device Device, swapchain Sw
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&swapchain),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandle, c.acquireFullScreenExclusiveModeEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandle, c.acquireFullScreenExclusiveModeEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5402,7 +5400,7 @@ func (c *Commands) ReleaseFullScreenExclusiveModeEXT(device Device, swapchain Sw
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&swapchain),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandle, c.releaseFullScreenExclusiveModeEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandle, c.releaseFullScreenExclusiveModeEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5418,7 +5416,7 @@ func (c *Commands) EnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR
 		unsafe.Pointer(&pCounters),
 		unsafe.Pointer(&pCounterDescriptions),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32PtrPtrPtr, c.enumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32PtrPtrPtr, c.enumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5434,7 +5432,7 @@ func (c *Commands) GetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR(physica
 	if c.getPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR, nil, args[:])
 }
 
 // AcquireProfilingLockKHR wraps vkAcquireProfilingLockKHR.
@@ -5444,7 +5442,7 @@ func (c *Commands) AcquireProfilingLockKHR(device Device, pInfo *AcquireProfilin
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.acquireProfilingLockKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.acquireProfilingLockKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5458,7 +5456,7 @@ func (c *Commands) ReleaseProfilingLockKHR(device Device) {
 	if c.releaseProfilingLockKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandle, c.releaseProfilingLockKHR, nil, args[:])
+	_, _ = call(&SigVoidHandle, c.releaseProfilingLockKHR, nil, args[:])
 }
 
 // GetImageDrmFormatModifierPropertiesEXT wraps vkGetImageDrmFormatModifierPropertiesEXT.
@@ -5469,7 +5467,7 @@ func (c *Commands) GetImageDrmFormatModifierPropertiesEXT(device Device, image I
 		unsafe.Pointer(&image),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.getImageDrmFormatModifierPropertiesEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.getImageDrmFormatModifierPropertiesEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5488,7 +5486,7 @@ func (c *Commands) CreateHeadlessSurfaceEXT(instance Instance, pCreateInfo *Head
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSurface),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createHeadlessSurfaceEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createHeadlessSurfaceEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5502,7 +5500,7 @@ func (c *Commands) GetPhysicalDeviceSupportedFramebufferMixedSamplesCombinations
 		unsafe.Pointer(&pCombinationCount),
 		unsafe.Pointer(&pCombinations),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5515,7 +5513,7 @@ func (c *Commands) InitializePerformanceApiINTEL(device Device, pInitializeInfo 
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pInitializeInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.initializePerformanceApiINTEL, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.initializePerformanceApiINTEL, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5529,7 +5527,7 @@ func (c *Commands) UninitializePerformanceApiINTEL(device Device) {
 	if c.uninitializePerformanceApiINTEL == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandle, c.uninitializePerformanceApiINTEL, nil, args[:])
+	_, _ = call(&SigVoidHandle, c.uninitializePerformanceApiINTEL, nil, args[:])
 }
 
 // CmdSetPerformanceMarkerINTEL wraps vkCmdSetPerformanceMarkerINTEL.
@@ -5539,7 +5537,7 @@ func (c *Commands) CmdSetPerformanceMarkerINTEL(commandBuffer CommandBuffer, pMa
 		unsafe.Pointer(&commandBuffer),
 		unsafe.Pointer(&pMarkerInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.cmdSetPerformanceMarkerINTEL, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.cmdSetPerformanceMarkerINTEL, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5552,7 +5550,7 @@ func (c *Commands) CmdSetPerformanceStreamMarkerINTEL(commandBuffer CommandBuffe
 		unsafe.Pointer(&commandBuffer),
 		unsafe.Pointer(&pMarkerInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.cmdSetPerformanceStreamMarkerINTEL, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.cmdSetPerformanceStreamMarkerINTEL, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5565,7 +5563,7 @@ func (c *Commands) CmdSetPerformanceOverrideINTEL(commandBuffer CommandBuffer, p
 		unsafe.Pointer(&commandBuffer),
 		unsafe.Pointer(&pOverrideInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.cmdSetPerformanceOverrideINTEL, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.cmdSetPerformanceOverrideINTEL, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5579,7 +5577,7 @@ func (c *Commands) AcquirePerformanceConfigurationINTEL(device Device, pAcquireI
 		unsafe.Pointer(&pAcquireInfo),
 		unsafe.Pointer(&pConfiguration),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.acquirePerformanceConfigurationINTEL, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.acquirePerformanceConfigurationINTEL, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5592,7 +5590,7 @@ func (c *Commands) ReleasePerformanceConfigurationINTEL(device Device, configura
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&configuration),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandle, c.releasePerformanceConfigurationINTEL, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandle, c.releasePerformanceConfigurationINTEL, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5605,7 +5603,7 @@ func (c *Commands) QueueSetPerformanceConfigurationINTEL(queue Queue, configurat
 		unsafe.Pointer(&queue),
 		unsafe.Pointer(&configuration),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandle, c.queueSetPerformanceConfigurationINTEL, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandle, c.queueSetPerformanceConfigurationINTEL, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5619,7 +5617,7 @@ func (c *Commands) GetPerformanceParameterINTEL(device Device, parameter Perform
 		unsafe.Pointer(&parameter),
 		unsafe.Pointer(&pValue),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.getPerformanceParameterINTEL, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.getPerformanceParameterINTEL, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5636,7 +5634,7 @@ func (c *Commands) GetPipelineExecutablePropertiesKHR(device Device, pPipelineIn
 		unsafe.Pointer(&pExecutableCount),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.getPipelineExecutablePropertiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.getPipelineExecutablePropertiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5651,7 +5649,7 @@ func (c *Commands) GetPipelineExecutableStatisticsKHR(device Device, pExecutable
 		unsafe.Pointer(&pStatisticCount),
 		unsafe.Pointer(&pStatistics),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.getPipelineExecutableStatisticsKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.getPipelineExecutableStatisticsKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5666,7 +5664,7 @@ func (c *Commands) GetPipelineExecutableInternalRepresentationsKHR(device Device
 		unsafe.Pointer(&pInternalRepresentationCount),
 		unsafe.Pointer(&pInternalRepresentations),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.getPipelineExecutableInternalRepresentationsKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.getPipelineExecutableInternalRepresentationsKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5684,7 +5682,7 @@ func (c *Commands) GetPhysicalDeviceToolProperties(physicalDevice PhysicalDevice
 		unsafe.Pointer(&pToolCount),
 		unsafe.Pointer(&pToolProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getPhysicalDeviceToolProperties, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getPhysicalDeviceToolProperties, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5699,7 +5697,7 @@ func (c *Commands) CreateAccelerationStructureKHR(device Device, pCreateInfo *Ac
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pAccelerationStructure),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createAccelerationStructureKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createAccelerationStructureKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5721,7 +5719,7 @@ func (c *Commands) CreateDeferredOperationKHR(device Device, pAllocator *Allocat
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pDeferredOperation),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.createDeferredOperationKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.createDeferredOperationKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5737,7 +5735,7 @@ func (c *Commands) DestroyDeferredOperationKHR(device Device, operation Deferred
 	if c.destroyDeferredOperationKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyDeferredOperationKHR, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyDeferredOperationKHR, nil, args[:])
 }
 
 // TODO: GetDeferredOperationMaxConcurrencyKHR - signature not yet supported: other(handle, handle)
@@ -5749,7 +5747,7 @@ func (c *Commands) GetDeferredOperationResultKHR(device Device, operation Deferr
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&operation),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandle, c.getDeferredOperationResultKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandle, c.getDeferredOperationResultKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5762,7 +5760,7 @@ func (c *Commands) DeferredOperationJoinKHR(device Device, operation DeferredOpe
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&operation),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandle, c.deferredOperationJoinKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandle, c.deferredOperationJoinKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -5778,7 +5776,7 @@ func (c *Commands) GetPipelineIndirectMemoryRequirementsNV(device Device, pCreat
 	if c.getPipelineIndirectMemoryRequirementsNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getPipelineIndirectMemoryRequirementsNV, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getPipelineIndirectMemoryRequirementsNV, nil, args[:])
 }
 
 // TODO: GetPipelineIndirectDeviceAddressNV - signature not yet supported: other(handle, ptr)
@@ -5792,7 +5790,7 @@ func (c *Commands) AntiLagUpdateAMD(device Device, pData *AntiLagDataAMD) {
 	if c.antiLagUpdateAMD == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.antiLagUpdateAMD, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.antiLagUpdateAMD, nil, args[:])
 }
 
 // CmdSetCullMode wraps vkCmdSetCullMode.
@@ -5804,7 +5802,7 @@ func (c *Commands) CmdSetCullMode(commandBuffer CommandBuffer, cullMode CullMode
 	if c.cmdSetCullMode == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetCullMode, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetCullMode, nil, args[:])
 }
 
 // CmdSetFrontFace wraps vkCmdSetFrontFace.
@@ -5816,7 +5814,7 @@ func (c *Commands) CmdSetFrontFace(commandBuffer CommandBuffer, frontFace FrontF
 	if c.cmdSetFrontFace == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetFrontFace, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetFrontFace, nil, args[:])
 }
 
 // CmdSetPrimitiveTopology wraps vkCmdSetPrimitiveTopology.
@@ -5828,7 +5826,7 @@ func (c *Commands) CmdSetPrimitiveTopology(commandBuffer CommandBuffer, primitiv
 	if c.cmdSetPrimitiveTopology == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetPrimitiveTopology, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetPrimitiveTopology, nil, args[:])
 }
 
 // CmdSetViewportWithCount wraps vkCmdSetViewportWithCount.
@@ -5841,7 +5839,7 @@ func (c *Commands) CmdSetViewportWithCount(commandBuffer CommandBuffer, viewport
 	if c.cmdSetViewportWithCount == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32Ptr, c.cmdSetViewportWithCount, nil, args[:])
+	_, _ = call(&SigVoidHandleU32Ptr, c.cmdSetViewportWithCount, nil, args[:])
 }
 
 // CmdSetScissorWithCount wraps vkCmdSetScissorWithCount.
@@ -5854,7 +5852,7 @@ func (c *Commands) CmdSetScissorWithCount(commandBuffer CommandBuffer, scissorCo
 	if c.cmdSetScissorWithCount == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32Ptr, c.cmdSetScissorWithCount, nil, args[:])
+	_, _ = call(&SigVoidHandleU32Ptr, c.cmdSetScissorWithCount, nil, args[:])
 }
 
 // CmdBindIndexBuffer2 wraps vkCmdBindIndexBuffer2.
@@ -5869,7 +5867,7 @@ func (c *Commands) CmdBindIndexBuffer2(commandBuffer CommandBuffer, buffer Buffe
 	if c.cmdBindIndexBuffer2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidCmdFillBuffer, c.cmdBindIndexBuffer2, nil, args[:])
+	_, _ = call(&SigVoidCmdFillBuffer, c.cmdBindIndexBuffer2, nil, args[:])
 }
 
 // TODO: CmdBindVertexBuffers2 - signature not yet supported: void(handle, u32, u32, ptr, ptr, ptr, ptr)
@@ -5883,7 +5881,7 @@ func (c *Commands) CmdSetDepthTestEnable(commandBuffer CommandBuffer, depthTestE
 	if c.cmdSetDepthTestEnable == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetDepthTestEnable, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetDepthTestEnable, nil, args[:])
 }
 
 // CmdSetDepthWriteEnable wraps vkCmdSetDepthWriteEnable.
@@ -5895,7 +5893,7 @@ func (c *Commands) CmdSetDepthWriteEnable(commandBuffer CommandBuffer, depthWrit
 	if c.cmdSetDepthWriteEnable == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetDepthWriteEnable, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetDepthWriteEnable, nil, args[:])
 }
 
 // CmdSetDepthCompareOp wraps vkCmdSetDepthCompareOp.
@@ -5907,7 +5905,7 @@ func (c *Commands) CmdSetDepthCompareOp(commandBuffer CommandBuffer, depthCompar
 	if c.cmdSetDepthCompareOp == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetDepthCompareOp, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetDepthCompareOp, nil, args[:])
 }
 
 // CmdSetDepthBoundsTestEnable wraps vkCmdSetDepthBoundsTestEnable.
@@ -5919,7 +5917,7 @@ func (c *Commands) CmdSetDepthBoundsTestEnable(commandBuffer CommandBuffer, dept
 	if c.cmdSetDepthBoundsTestEnable == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetDepthBoundsTestEnable, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetDepthBoundsTestEnable, nil, args[:])
 }
 
 // CmdSetStencilTestEnable wraps vkCmdSetStencilTestEnable.
@@ -5931,7 +5929,7 @@ func (c *Commands) CmdSetStencilTestEnable(commandBuffer CommandBuffer, stencilT
 	if c.cmdSetStencilTestEnable == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetStencilTestEnable, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetStencilTestEnable, nil, args[:])
 }
 
 // TODO: CmdSetStencilOp - signature not yet supported: void(handle, u32, u32, u32, u32, u32)
@@ -5945,7 +5943,7 @@ func (c *Commands) CmdSetPatchControlPointsEXT(commandBuffer CommandBuffer, patc
 	if c.cmdSetPatchControlPointsEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetPatchControlPointsEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetPatchControlPointsEXT, nil, args[:])
 }
 
 // CmdSetRasterizerDiscardEnable wraps vkCmdSetRasterizerDiscardEnable.
@@ -5957,7 +5955,7 @@ func (c *Commands) CmdSetRasterizerDiscardEnable(commandBuffer CommandBuffer, ra
 	if c.cmdSetRasterizerDiscardEnable == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetRasterizerDiscardEnable, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetRasterizerDiscardEnable, nil, args[:])
 }
 
 // CmdSetDepthBiasEnable wraps vkCmdSetDepthBiasEnable.
@@ -5969,7 +5967,7 @@ func (c *Commands) CmdSetDepthBiasEnable(commandBuffer CommandBuffer, depthBiasE
 	if c.cmdSetDepthBiasEnable == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetDepthBiasEnable, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetDepthBiasEnable, nil, args[:])
 }
 
 // CmdSetLogicOpEXT wraps vkCmdSetLogicOpEXT.
@@ -5981,7 +5979,7 @@ func (c *Commands) CmdSetLogicOpEXT(commandBuffer CommandBuffer, logicOp LogicOp
 	if c.cmdSetLogicOpEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetLogicOpEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetLogicOpEXT, nil, args[:])
 }
 
 // CmdSetPrimitiveRestartEnable wraps vkCmdSetPrimitiveRestartEnable.
@@ -5993,7 +5991,7 @@ func (c *Commands) CmdSetPrimitiveRestartEnable(commandBuffer CommandBuffer, pri
 	if c.cmdSetPrimitiveRestartEnable == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetPrimitiveRestartEnable, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetPrimitiveRestartEnable, nil, args[:])
 }
 
 // CmdSetTessellationDomainOriginEXT wraps vkCmdSetTessellationDomainOriginEXT.
@@ -6005,7 +6003,7 @@ func (c *Commands) CmdSetTessellationDomainOriginEXT(commandBuffer CommandBuffer
 	if c.cmdSetTessellationDomainOriginEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandle, c.cmdSetTessellationDomainOriginEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleHandle, c.cmdSetTessellationDomainOriginEXT, nil, args[:])
 }
 
 // CmdSetDepthClampEnableEXT wraps vkCmdSetDepthClampEnableEXT.
@@ -6017,7 +6015,7 @@ func (c *Commands) CmdSetDepthClampEnableEXT(commandBuffer CommandBuffer, depthC
 	if c.cmdSetDepthClampEnableEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetDepthClampEnableEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetDepthClampEnableEXT, nil, args[:])
 }
 
 // CmdSetPolygonModeEXT wraps vkCmdSetPolygonModeEXT.
@@ -6029,7 +6027,7 @@ func (c *Commands) CmdSetPolygonModeEXT(commandBuffer CommandBuffer, polygonMode
 	if c.cmdSetPolygonModeEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetPolygonModeEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetPolygonModeEXT, nil, args[:])
 }
 
 // CmdSetRasterizationSamplesEXT wraps vkCmdSetRasterizationSamplesEXT.
@@ -6041,7 +6039,7 @@ func (c *Commands) CmdSetRasterizationSamplesEXT(commandBuffer CommandBuffer, ra
 	if c.cmdSetRasterizationSamplesEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetRasterizationSamplesEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetRasterizationSamplesEXT, nil, args[:])
 }
 
 // CmdSetSampleMaskEXT wraps vkCmdSetSampleMaskEXT.
@@ -6054,7 +6052,7 @@ func (c *Commands) CmdSetSampleMaskEXT(commandBuffer CommandBuffer, samples Samp
 	if c.cmdSetSampleMaskEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32Ptr, c.cmdSetSampleMaskEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32Ptr, c.cmdSetSampleMaskEXT, nil, args[:])
 }
 
 // CmdSetAlphaToCoverageEnableEXT wraps vkCmdSetAlphaToCoverageEnableEXT.
@@ -6066,7 +6064,7 @@ func (c *Commands) CmdSetAlphaToCoverageEnableEXT(commandBuffer CommandBuffer, a
 	if c.cmdSetAlphaToCoverageEnableEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetAlphaToCoverageEnableEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetAlphaToCoverageEnableEXT, nil, args[:])
 }
 
 // CmdSetAlphaToOneEnableEXT wraps vkCmdSetAlphaToOneEnableEXT.
@@ -6078,7 +6076,7 @@ func (c *Commands) CmdSetAlphaToOneEnableEXT(commandBuffer CommandBuffer, alphaT
 	if c.cmdSetAlphaToOneEnableEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetAlphaToOneEnableEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetAlphaToOneEnableEXT, nil, args[:])
 }
 
 // CmdSetLogicOpEnableEXT wraps vkCmdSetLogicOpEnableEXT.
@@ -6090,7 +6088,7 @@ func (c *Commands) CmdSetLogicOpEnableEXT(commandBuffer CommandBuffer, logicOpEn
 	if c.cmdSetLogicOpEnableEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetLogicOpEnableEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetLogicOpEnableEXT, nil, args[:])
 }
 
 // CmdSetColorBlendEnableEXT wraps vkCmdSetColorBlendEnableEXT.
@@ -6104,7 +6102,7 @@ func (c *Commands) CmdSetColorBlendEnableEXT(commandBuffer CommandBuffer, firstA
 	if c.cmdSetColorBlendEnableEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32U32Ptr, c.cmdSetColorBlendEnableEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32U32Ptr, c.cmdSetColorBlendEnableEXT, nil, args[:])
 }
 
 // CmdSetColorBlendEquationEXT wraps vkCmdSetColorBlendEquationEXT.
@@ -6118,7 +6116,7 @@ func (c *Commands) CmdSetColorBlendEquationEXT(commandBuffer CommandBuffer, firs
 	if c.cmdSetColorBlendEquationEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32U32Ptr, c.cmdSetColorBlendEquationEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32U32Ptr, c.cmdSetColorBlendEquationEXT, nil, args[:])
 }
 
 // CmdSetColorWriteMaskEXT wraps vkCmdSetColorWriteMaskEXT.
@@ -6132,7 +6130,7 @@ func (c *Commands) CmdSetColorWriteMaskEXT(commandBuffer CommandBuffer, firstAtt
 	if c.cmdSetColorWriteMaskEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32U32Ptr, c.cmdSetColorWriteMaskEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32U32Ptr, c.cmdSetColorWriteMaskEXT, nil, args[:])
 }
 
 // CmdSetRasterizationStreamEXT wraps vkCmdSetRasterizationStreamEXT.
@@ -6144,7 +6142,7 @@ func (c *Commands) CmdSetRasterizationStreamEXT(commandBuffer CommandBuffer, ras
 	if c.cmdSetRasterizationStreamEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetRasterizationStreamEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetRasterizationStreamEXT, nil, args[:])
 }
 
 // CmdSetConservativeRasterizationModeEXT wraps vkCmdSetConservativeRasterizationModeEXT.
@@ -6156,7 +6154,7 @@ func (c *Commands) CmdSetConservativeRasterizationModeEXT(commandBuffer CommandB
 	if c.cmdSetConservativeRasterizationModeEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandle, c.cmdSetConservativeRasterizationModeEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleHandle, c.cmdSetConservativeRasterizationModeEXT, nil, args[:])
 }
 
 // CmdSetExtraPrimitiveOverestimationSizeEXT wraps vkCmdSetExtraPrimitiveOverestimationSizeEXT.
@@ -6168,7 +6166,7 @@ func (c *Commands) CmdSetExtraPrimitiveOverestimationSizeEXT(commandBuffer Comma
 	if c.cmdSetExtraPrimitiveOverestimationSizeEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleF32, c.cmdSetExtraPrimitiveOverestimationSizeEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleF32, c.cmdSetExtraPrimitiveOverestimationSizeEXT, nil, args[:])
 }
 
 // CmdSetDepthClipEnableEXT wraps vkCmdSetDepthClipEnableEXT.
@@ -6180,7 +6178,7 @@ func (c *Commands) CmdSetDepthClipEnableEXT(commandBuffer CommandBuffer, depthCl
 	if c.cmdSetDepthClipEnableEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetDepthClipEnableEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetDepthClipEnableEXT, nil, args[:])
 }
 
 // CmdSetSampleLocationsEnableEXT wraps vkCmdSetSampleLocationsEnableEXT.
@@ -6192,7 +6190,7 @@ func (c *Commands) CmdSetSampleLocationsEnableEXT(commandBuffer CommandBuffer, s
 	if c.cmdSetSampleLocationsEnableEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetSampleLocationsEnableEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetSampleLocationsEnableEXT, nil, args[:])
 }
 
 // CmdSetColorBlendAdvancedEXT wraps vkCmdSetColorBlendAdvancedEXT.
@@ -6206,7 +6204,7 @@ func (c *Commands) CmdSetColorBlendAdvancedEXT(commandBuffer CommandBuffer, firs
 	if c.cmdSetColorBlendAdvancedEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32U32Ptr, c.cmdSetColorBlendAdvancedEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32U32Ptr, c.cmdSetColorBlendAdvancedEXT, nil, args[:])
 }
 
 // CmdSetProvokingVertexModeEXT wraps vkCmdSetProvokingVertexModeEXT.
@@ -6218,7 +6216,7 @@ func (c *Commands) CmdSetProvokingVertexModeEXT(commandBuffer CommandBuffer, pro
 	if c.cmdSetProvokingVertexModeEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandle, c.cmdSetProvokingVertexModeEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleHandle, c.cmdSetProvokingVertexModeEXT, nil, args[:])
 }
 
 // CmdSetLineRasterizationModeEXT wraps vkCmdSetLineRasterizationModeEXT.
@@ -6230,7 +6228,7 @@ func (c *Commands) CmdSetLineRasterizationModeEXT(commandBuffer CommandBuffer, l
 	if c.cmdSetLineRasterizationModeEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandle, c.cmdSetLineRasterizationModeEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleHandle, c.cmdSetLineRasterizationModeEXT, nil, args[:])
 }
 
 // CmdSetLineStippleEnableEXT wraps vkCmdSetLineStippleEnableEXT.
@@ -6242,7 +6240,7 @@ func (c *Commands) CmdSetLineStippleEnableEXT(commandBuffer CommandBuffer, stipp
 	if c.cmdSetLineStippleEnableEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetLineStippleEnableEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetLineStippleEnableEXT, nil, args[:])
 }
 
 // CmdSetDepthClipNegativeOneToOneEXT wraps vkCmdSetDepthClipNegativeOneToOneEXT.
@@ -6254,7 +6252,7 @@ func (c *Commands) CmdSetDepthClipNegativeOneToOneEXT(commandBuffer CommandBuffe
 	if c.cmdSetDepthClipNegativeOneToOneEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetDepthClipNegativeOneToOneEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetDepthClipNegativeOneToOneEXT, nil, args[:])
 }
 
 // CmdSetViewportWScalingEnableNV wraps vkCmdSetViewportWScalingEnableNV.
@@ -6266,7 +6264,7 @@ func (c *Commands) CmdSetViewportWScalingEnableNV(commandBuffer CommandBuffer, v
 	if c.cmdSetViewportWScalingEnableNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetViewportWScalingEnableNV, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetViewportWScalingEnableNV, nil, args[:])
 }
 
 // CmdSetViewportSwizzleNV wraps vkCmdSetViewportSwizzleNV.
@@ -6280,7 +6278,7 @@ func (c *Commands) CmdSetViewportSwizzleNV(commandBuffer CommandBuffer, firstVie
 	if c.cmdSetViewportSwizzleNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32U32Ptr, c.cmdSetViewportSwizzleNV, nil, args[:])
+	_, _ = call(&SigVoidHandleU32U32Ptr, c.cmdSetViewportSwizzleNV, nil, args[:])
 }
 
 // CmdSetCoverageToColorEnableNV wraps vkCmdSetCoverageToColorEnableNV.
@@ -6292,7 +6290,7 @@ func (c *Commands) CmdSetCoverageToColorEnableNV(commandBuffer CommandBuffer, co
 	if c.cmdSetCoverageToColorEnableNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetCoverageToColorEnableNV, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetCoverageToColorEnableNV, nil, args[:])
 }
 
 // CmdSetCoverageToColorLocationNV wraps vkCmdSetCoverageToColorLocationNV.
@@ -6304,7 +6302,7 @@ func (c *Commands) CmdSetCoverageToColorLocationNV(commandBuffer CommandBuffer, 
 	if c.cmdSetCoverageToColorLocationNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetCoverageToColorLocationNV, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetCoverageToColorLocationNV, nil, args[:])
 }
 
 // CmdSetCoverageModulationModeNV wraps vkCmdSetCoverageModulationModeNV.
@@ -6316,7 +6314,7 @@ func (c *Commands) CmdSetCoverageModulationModeNV(commandBuffer CommandBuffer, c
 	if c.cmdSetCoverageModulationModeNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandle, c.cmdSetCoverageModulationModeNV, nil, args[:])
+	_, _ = call(&SigVoidHandleHandle, c.cmdSetCoverageModulationModeNV, nil, args[:])
 }
 
 // CmdSetCoverageModulationTableEnableNV wraps vkCmdSetCoverageModulationTableEnableNV.
@@ -6328,7 +6326,7 @@ func (c *Commands) CmdSetCoverageModulationTableEnableNV(commandBuffer CommandBu
 	if c.cmdSetCoverageModulationTableEnableNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetCoverageModulationTableEnableNV, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetCoverageModulationTableEnableNV, nil, args[:])
 }
 
 // CmdSetCoverageModulationTableNV wraps vkCmdSetCoverageModulationTableNV.
@@ -6341,7 +6339,7 @@ func (c *Commands) CmdSetCoverageModulationTableNV(commandBuffer CommandBuffer, 
 	if c.cmdSetCoverageModulationTableNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32Ptr, c.cmdSetCoverageModulationTableNV, nil, args[:])
+	_, _ = call(&SigVoidHandleU32Ptr, c.cmdSetCoverageModulationTableNV, nil, args[:])
 }
 
 // CmdSetShadingRateImageEnableNV wraps vkCmdSetShadingRateImageEnableNV.
@@ -6353,7 +6351,7 @@ func (c *Commands) CmdSetShadingRateImageEnableNV(commandBuffer CommandBuffer, s
 	if c.cmdSetShadingRateImageEnableNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetShadingRateImageEnableNV, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetShadingRateImageEnableNV, nil, args[:])
 }
 
 // CmdSetCoverageReductionModeNV wraps vkCmdSetCoverageReductionModeNV.
@@ -6365,7 +6363,7 @@ func (c *Commands) CmdSetCoverageReductionModeNV(commandBuffer CommandBuffer, co
 	if c.cmdSetCoverageReductionModeNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandle, c.cmdSetCoverageReductionModeNV, nil, args[:])
+	_, _ = call(&SigVoidHandleHandle, c.cmdSetCoverageReductionModeNV, nil, args[:])
 }
 
 // CmdSetRepresentativeFragmentTestEnableNV wraps vkCmdSetRepresentativeFragmentTestEnableNV.
@@ -6377,7 +6375,7 @@ func (c *Commands) CmdSetRepresentativeFragmentTestEnableNV(commandBuffer Comman
 	if c.cmdSetRepresentativeFragmentTestEnableNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32, c.cmdSetRepresentativeFragmentTestEnableNV, nil, args[:])
+	_, _ = call(&SigVoidHandleU32, c.cmdSetRepresentativeFragmentTestEnableNV, nil, args[:])
 }
 
 // CreatePrivateDataSlot wraps vkCreatePrivateDataSlot.
@@ -6389,7 +6387,7 @@ func (c *Commands) CreatePrivateDataSlot(device Device, pCreateInfo *PrivateData
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pPrivateDataSlot),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createPrivateDataSlot, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createPrivateDataSlot, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -6405,7 +6403,7 @@ func (c *Commands) DestroyPrivateDataSlot(device Device, privateDataSlot Private
 	if c.destroyPrivateDataSlot == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyPrivateDataSlot, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyPrivateDataSlot, nil, args[:])
 }
 
 // TODO: SetPrivateData - signature not yet supported: Result(handle, u32, u64, handle, u64)
@@ -6421,7 +6419,7 @@ func (c *Commands) CmdCopyBuffer2(commandBuffer CommandBuffer, pCopyBufferInfo *
 	if c.cmdCopyBuffer2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdCopyBuffer2, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdCopyBuffer2, nil, args[:])
 }
 
 // CmdCopyImage2 wraps vkCmdCopyImage2.
@@ -6433,7 +6431,7 @@ func (c *Commands) CmdCopyImage2(commandBuffer CommandBuffer, pCopyImageInfo *Co
 	if c.cmdCopyImage2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdCopyImage2, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdCopyImage2, nil, args[:])
 }
 
 // CmdBlitImage2 wraps vkCmdBlitImage2.
@@ -6445,7 +6443,7 @@ func (c *Commands) CmdBlitImage2(commandBuffer CommandBuffer, pBlitImageInfo *Bl
 	if c.cmdBlitImage2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdBlitImage2, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdBlitImage2, nil, args[:])
 }
 
 // CmdCopyBufferToImage2 wraps vkCmdCopyBufferToImage2.
@@ -6457,7 +6455,7 @@ func (c *Commands) CmdCopyBufferToImage2(commandBuffer CommandBuffer, pCopyBuffe
 	if c.cmdCopyBufferToImage2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdCopyBufferToImage2, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdCopyBufferToImage2, nil, args[:])
 }
 
 // CmdCopyImageToBuffer2 wraps vkCmdCopyImageToBuffer2.
@@ -6469,7 +6467,7 @@ func (c *Commands) CmdCopyImageToBuffer2(commandBuffer CommandBuffer, pCopyImage
 	if c.cmdCopyImageToBuffer2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdCopyImageToBuffer2, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdCopyImageToBuffer2, nil, args[:])
 }
 
 // CmdResolveImage2 wraps vkCmdResolveImage2.
@@ -6481,7 +6479,7 @@ func (c *Commands) CmdResolveImage2(commandBuffer CommandBuffer, pResolveImageIn
 	if c.cmdResolveImage2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdResolveImage2, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdResolveImage2, nil, args[:])
 }
 
 // CmdRefreshObjectsKHR wraps vkCmdRefreshObjectsKHR.
@@ -6493,7 +6491,7 @@ func (c *Commands) CmdRefreshObjectsKHR(commandBuffer CommandBuffer, pRefreshObj
 	if c.cmdRefreshObjectsKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdRefreshObjectsKHR, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdRefreshObjectsKHR, nil, args[:])
 }
 
 // GetPhysicalDeviceRefreshableObjectTypesKHR wraps vkGetPhysicalDeviceRefreshableObjectTypesKHR.
@@ -6504,7 +6502,7 @@ func (c *Commands) GetPhysicalDeviceRefreshableObjectTypesKHR(physicalDevice Phy
 		unsafe.Pointer(&pRefreshableObjectTypeCount),
 		unsafe.Pointer(&pRefreshableObjectTypes),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getPhysicalDeviceRefreshableObjectTypesKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getPhysicalDeviceRefreshableObjectTypesKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -6521,7 +6519,7 @@ func (c *Commands) CmdSetFragmentShadingRateKHR(commandBuffer CommandBuffer, pFr
 	if c.cmdSetFragmentShadingRateKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.cmdSetFragmentShadingRateKHR, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.cmdSetFragmentShadingRateKHR, nil, args[:])
 }
 
 // GetPhysicalDeviceFragmentShadingRatesKHR wraps vkGetPhysicalDeviceFragmentShadingRatesKHR.
@@ -6532,7 +6530,7 @@ func (c *Commands) GetPhysicalDeviceFragmentShadingRatesKHR(physicalDevice Physi
 		unsafe.Pointer(&pFragmentShadingRateCount),
 		unsafe.Pointer(&pFragmentShadingRates),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getPhysicalDeviceFragmentShadingRatesKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getPhysicalDeviceFragmentShadingRatesKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -6549,7 +6547,7 @@ func (c *Commands) CmdSetFragmentShadingRateEnumNV(commandBuffer CommandBuffer, 
 	if c.cmdSetFragmentShadingRateEnumNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.cmdSetFragmentShadingRateEnumNV, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.cmdSetFragmentShadingRateEnumNV, nil, args[:])
 }
 
 // TODO: GetAccelerationStructureBuildSizesKHR - signature not yet supported: void(handle, handle, ptr, ptr, ptr)
@@ -6566,7 +6564,7 @@ func (c *Commands) CmdSetVertexInputEXT(commandBuffer CommandBuffer, vertexBindi
 	if c.cmdSetVertexInputEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidDeviceUpdateDescriptorSets, c.cmdSetVertexInputEXT, nil, args[:])
+	_, _ = call(&SigVoidDeviceUpdateDescriptorSets, c.cmdSetVertexInputEXT, nil, args[:])
 }
 
 // CmdSetColorWriteEnableEXT wraps vkCmdSetColorWriteEnableEXT.
@@ -6579,7 +6577,7 @@ func (c *Commands) CmdSetColorWriteEnableEXT(commandBuffer CommandBuffer, attach
 	if c.cmdSetColorWriteEnableEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32Ptr, c.cmdSetColorWriteEnableEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32Ptr, c.cmdSetColorWriteEnableEXT, nil, args[:])
 }
 
 // CmdSetEvent2 wraps vkCmdSetEvent2.
@@ -6592,7 +6590,7 @@ func (c *Commands) CmdSetEvent2(commandBuffer CommandBuffer, event Event, pDepen
 	if c.cmdSetEvent2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.cmdSetEvent2, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.cmdSetEvent2, nil, args[:])
 }
 
 // CmdResetEvent2 wraps vkCmdResetEvent2.
@@ -6605,7 +6603,7 @@ func (c *Commands) CmdResetEvent2(commandBuffer CommandBuffer, event Event, stag
 	if c.cmdResetEvent2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU32, c.cmdResetEvent2, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU32, c.cmdResetEvent2, nil, args[:])
 }
 
 // TODO: CmdWaitEvents2 - signature not yet supported: void(handle, u32, ptr, ptr)
@@ -6619,7 +6617,7 @@ func (c *Commands) CmdPipelineBarrier2(commandBuffer CommandBuffer, pDependencyI
 	if c.cmdPipelineBarrier2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdPipelineBarrier2, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdPipelineBarrier2, nil, args[:])
 }
 
 // QueueSubmit2 wraps vkQueueSubmit2.
@@ -6631,7 +6629,7 @@ func (c *Commands) QueueSubmit2(queue Queue, submitCount uint32, pSubmits *Submi
 		unsafe.Pointer(&pSubmits),
 		unsafe.Pointer(&fence),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32PtrHandle, c.queueSubmit2, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32PtrHandle, c.queueSubmit2, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -6651,7 +6649,7 @@ func (c *Commands) GetQueueCheckpointData2NV(queue Queue, pCheckpointDataCount *
 	if c.getQueueCheckpointData2NV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getQueueCheckpointData2NV, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getQueueCheckpointData2NV, nil, args[:])
 }
 
 // CopyMemoryToImage wraps vkCopyMemoryToImage.
@@ -6661,7 +6659,7 @@ func (c *Commands) CopyMemoryToImage(device Device, pCopyMemoryToImageInfo *Copy
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pCopyMemoryToImageInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.copyMemoryToImage, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.copyMemoryToImage, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -6674,7 +6672,7 @@ func (c *Commands) CopyImageToMemory(device Device, pCopyImageToMemoryInfo *Copy
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pCopyImageToMemoryInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.copyImageToMemory, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.copyImageToMemory, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -6687,7 +6685,7 @@ func (c *Commands) CopyImageToImage(device Device, pCopyImageToImageInfo *CopyIm
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pCopyImageToImageInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.copyImageToImage, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.copyImageToImage, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -6701,7 +6699,7 @@ func (c *Commands) TransitionImageLayout(device Device, transitionCount uint32, 
 		unsafe.Pointer(&transitionCount),
 		unsafe.Pointer(&pTransitions),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32Ptr, c.transitionImageLayout, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32Ptr, c.transitionImageLayout, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -6717,7 +6715,7 @@ func (c *Commands) GetPhysicalDeviceVideoCapabilitiesKHR(physicalDevice Physical
 		unsafe.Pointer(&pVideoProfile),
 		unsafe.Pointer(&pCapabilities),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getPhysicalDeviceVideoCapabilitiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getPhysicalDeviceVideoCapabilitiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -6732,7 +6730,7 @@ func (c *Commands) GetPhysicalDeviceVideoFormatPropertiesKHR(physicalDevice Phys
 		unsafe.Pointer(&pVideoFormatPropertyCount),
 		unsafe.Pointer(&pVideoFormatProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.getPhysicalDeviceVideoFormatPropertiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.getPhysicalDeviceVideoFormatPropertiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -6746,7 +6744,7 @@ func (c *Commands) GetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR(physica
 		unsafe.Pointer(&pQualityLevelInfo),
 		unsafe.Pointer(&pQualityLevelProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -6761,7 +6759,7 @@ func (c *Commands) CreateVideoSessionKHR(device Device, pCreateInfo *VideoSessio
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pVideoSession),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createVideoSessionKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createVideoSessionKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -6777,7 +6775,7 @@ func (c *Commands) DestroyVideoSessionKHR(device Device, videoSession VideoSessi
 	if c.destroyVideoSessionKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyVideoSessionKHR, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyVideoSessionKHR, nil, args[:])
 }
 
 // CreateVideoSessionParametersKHR wraps vkCreateVideoSessionParametersKHR.
@@ -6789,7 +6787,7 @@ func (c *Commands) CreateVideoSessionParametersKHR(device Device, pCreateInfo *V
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pVideoSessionParameters),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createVideoSessionParametersKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createVideoSessionParametersKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -6803,7 +6801,7 @@ func (c *Commands) UpdateVideoSessionParametersKHR(device Device, videoSessionPa
 		unsafe.Pointer(&videoSessionParameters),
 		unsafe.Pointer(&pUpdateInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.updateVideoSessionParametersKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.updateVideoSessionParametersKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -6819,7 +6817,7 @@ func (c *Commands) GetEncodedVideoSessionParametersKHR(device Device, pVideoSess
 		unsafe.Pointer(&pDataSize),
 		unsafe.Pointer(&pData),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtrPtr, c.getEncodedVideoSessionParametersKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtrPtr, c.getEncodedVideoSessionParametersKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -6835,7 +6833,7 @@ func (c *Commands) DestroyVideoSessionParametersKHR(device Device, videoSessionP
 	if c.destroyVideoSessionParametersKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyVideoSessionParametersKHR, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyVideoSessionParametersKHR, nil, args[:])
 }
 
 // GetVideoSessionMemoryRequirementsKHR wraps vkGetVideoSessionMemoryRequirementsKHR.
@@ -6847,7 +6845,7 @@ func (c *Commands) GetVideoSessionMemoryRequirementsKHR(device Device, videoSess
 		unsafe.Pointer(&pMemoryRequirementsCount),
 		unsafe.Pointer(&pMemoryRequirements),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtrPtr, c.getVideoSessionMemoryRequirementsKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtrPtr, c.getVideoSessionMemoryRequirementsKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -6862,7 +6860,7 @@ func (c *Commands) BindVideoSessionMemoryKHR(device Device, videoSession VideoSe
 		unsafe.Pointer(&bindSessionMemoryInfoCount),
 		unsafe.Pointer(&pBindSessionMemoryInfos),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandleU32Ptr, c.bindVideoSessionMemoryKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandleU32Ptr, c.bindVideoSessionMemoryKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -6877,7 +6875,7 @@ func (c *Commands) CmdDecodeVideoKHR(commandBuffer CommandBuffer, pDecodeInfo *V
 	if c.cmdDecodeVideoKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdDecodeVideoKHR, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdDecodeVideoKHR, nil, args[:])
 }
 
 // CmdBeginVideoCodingKHR wraps vkCmdBeginVideoCodingKHR.
@@ -6889,7 +6887,7 @@ func (c *Commands) CmdBeginVideoCodingKHR(commandBuffer CommandBuffer, pBeginInf
 	if c.cmdBeginVideoCodingKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdBeginVideoCodingKHR, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdBeginVideoCodingKHR, nil, args[:])
 }
 
 // CmdControlVideoCodingKHR wraps vkCmdControlVideoCodingKHR.
@@ -6901,7 +6899,7 @@ func (c *Commands) CmdControlVideoCodingKHR(commandBuffer CommandBuffer, pCoding
 	if c.cmdControlVideoCodingKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdControlVideoCodingKHR, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdControlVideoCodingKHR, nil, args[:])
 }
 
 // CmdEndVideoCodingKHR wraps vkCmdEndVideoCodingKHR.
@@ -6913,7 +6911,7 @@ func (c *Commands) CmdEndVideoCodingKHR(commandBuffer CommandBuffer, pEndCodingI
 	if c.cmdEndVideoCodingKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdEndVideoCodingKHR, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdEndVideoCodingKHR, nil, args[:])
 }
 
 // CmdEncodeVideoKHR wraps vkCmdEncodeVideoKHR.
@@ -6925,7 +6923,7 @@ func (c *Commands) CmdEncodeVideoKHR(commandBuffer CommandBuffer, pEncodeInfo *V
 	if c.cmdEncodeVideoKHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdEncodeVideoKHR, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdEncodeVideoKHR, nil, args[:])
 }
 
 // CmdDecompressMemoryNV wraps vkCmdDecompressMemoryNV.
@@ -6938,7 +6936,7 @@ func (c *Commands) CmdDecompressMemoryNV(commandBuffer CommandBuffer, decompress
 	if c.cmdDecompressMemoryNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32Ptr, c.cmdDecompressMemoryNV, nil, args[:])
+	_, _ = call(&SigVoidHandleU32Ptr, c.cmdDecompressMemoryNV, nil, args[:])
 }
 
 // TODO: CmdDecompressMemoryIndirectCountNV - signature not yet supported: void(handle, u64, u64, u32)
@@ -6953,7 +6951,7 @@ func (c *Commands) GetPartitionedAccelerationStructuresBuildSizesNV(device Devic
 	if c.getPartitionedAccelerationStructuresBuildSizesNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getPartitionedAccelerationStructuresBuildSizesNV, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getPartitionedAccelerationStructuresBuildSizesNV, nil, args[:])
 }
 
 // CmdBuildPartitionedAccelerationStructuresNV wraps vkCmdBuildPartitionedAccelerationStructuresNV.
@@ -6965,7 +6963,7 @@ func (c *Commands) CmdBuildPartitionedAccelerationStructuresNV(commandBuffer Com
 	if c.cmdBuildPartitionedAccelerationStructuresNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdBuildPartitionedAccelerationStructuresNV, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdBuildPartitionedAccelerationStructuresNV, nil, args[:])
 }
 
 // CmdDecompressMemoryEXT wraps vkCmdDecompressMemoryEXT.
@@ -6977,7 +6975,7 @@ func (c *Commands) CmdDecompressMemoryEXT(commandBuffer CommandBuffer, pDecompre
 	if c.cmdDecompressMemoryEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdDecompressMemoryEXT, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdDecompressMemoryEXT, nil, args[:])
 }
 
 // TODO: CmdDecompressMemoryIndirectCountEXT - signature not yet supported: void(handle, u32, u64, u64, u32, u32)
@@ -6991,7 +6989,7 @@ func (c *Commands) CreateCuModuleNVX(device Device, pCreateInfo *CuModuleCreateI
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pModule),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createCuModuleNVX, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createCuModuleNVX, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7006,7 +7004,7 @@ func (c *Commands) CreateCuFunctionNVX(device Device, pCreateInfo *CuFunctionCre
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pFunction),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createCuFunctionNVX, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createCuFunctionNVX, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7022,7 +7020,7 @@ func (c *Commands) DestroyCuModuleNVX(device Device, module CuModuleNVX, pAlloca
 	if c.destroyCuModuleNVX == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyCuModuleNVX, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyCuModuleNVX, nil, args[:])
 }
 
 // DestroyCuFunctionNVX wraps vkDestroyCuFunctionNVX.
@@ -7035,7 +7033,7 @@ func (c *Commands) DestroyCuFunctionNVX(device Device, function CuFunctionNVX, p
 	if c.destroyCuFunctionNVX == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyCuFunctionNVX, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyCuFunctionNVX, nil, args[:])
 }
 
 // CmdCuLaunchKernelNVX wraps vkCmdCuLaunchKernelNVX.
@@ -7047,7 +7045,7 @@ func (c *Commands) CmdCuLaunchKernelNVX(commandBuffer CommandBuffer, pLaunchInfo
 	if c.cmdCuLaunchKernelNVX == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdCuLaunchKernelNVX, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdCuLaunchKernelNVX, nil, args[:])
 }
 
 // GetDescriptorSetLayoutSizeEXT wraps vkGetDescriptorSetLayoutSizeEXT.
@@ -7060,7 +7058,7 @@ func (c *Commands) GetDescriptorSetLayoutSizeEXT(device Device, layout Descripto
 	if c.getDescriptorSetLayoutSizeEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.getDescriptorSetLayoutSizeEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.getDescriptorSetLayoutSizeEXT, nil, args[:])
 }
 
 // GetDescriptorSetLayoutBindingOffsetEXT wraps vkGetDescriptorSetLayoutBindingOffsetEXT.
@@ -7074,7 +7072,7 @@ func (c *Commands) GetDescriptorSetLayoutBindingOffsetEXT(device Device, layout 
 	if c.getDescriptorSetLayoutBindingOffsetEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandleU32Ptr, c.getDescriptorSetLayoutBindingOffsetEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleHandleU32Ptr, c.getDescriptorSetLayoutBindingOffsetEXT, nil, args[:])
 }
 
 // TODO: GetDescriptorEXT - signature not yet supported: void(handle, ptr, u64, ptr)
@@ -7089,7 +7087,7 @@ func (c *Commands) CmdBindDescriptorBuffersEXT(commandBuffer CommandBuffer, buff
 	if c.cmdBindDescriptorBuffersEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32Ptr, c.cmdBindDescriptorBuffersEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32Ptr, c.cmdBindDescriptorBuffersEXT, nil, args[:])
 }
 
 // TODO: CmdSetDescriptorBufferOffsetsEXT - signature not yet supported: void(handle, u32, handle, u32, u32, ptr, ptr)
@@ -7104,7 +7102,7 @@ func (c *Commands) GetBufferOpaqueCaptureDescriptorDataEXT(device Device, pInfo 
 		unsafe.Pointer(&pInfo),
 		unsafe.Pointer(&pData),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getBufferOpaqueCaptureDescriptorDataEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getBufferOpaqueCaptureDescriptorDataEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7118,7 +7116,7 @@ func (c *Commands) GetImageOpaqueCaptureDescriptorDataEXT(device Device, pInfo *
 		unsafe.Pointer(&pInfo),
 		unsafe.Pointer(&pData),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getImageOpaqueCaptureDescriptorDataEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getImageOpaqueCaptureDescriptorDataEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7132,7 +7130,7 @@ func (c *Commands) GetImageViewOpaqueCaptureDescriptorDataEXT(device Device, pIn
 		unsafe.Pointer(&pInfo),
 		unsafe.Pointer(&pData),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getImageViewOpaqueCaptureDescriptorDataEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getImageViewOpaqueCaptureDescriptorDataEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7146,7 +7144,7 @@ func (c *Commands) GetSamplerOpaqueCaptureDescriptorDataEXT(device Device, pInfo
 		unsafe.Pointer(&pInfo),
 		unsafe.Pointer(&pData),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getSamplerOpaqueCaptureDescriptorDataEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getSamplerOpaqueCaptureDescriptorDataEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7160,7 +7158,7 @@ func (c *Commands) GetAccelerationStructureOpaqueCaptureDescriptorDataEXT(device
 		unsafe.Pointer(&pInfo),
 		unsafe.Pointer(&pData),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getAccelerationStructureOpaqueCaptureDescriptorDataEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getAccelerationStructureOpaqueCaptureDescriptorDataEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7180,7 +7178,7 @@ func (c *Commands) WaitForPresent2KHR(device Device, swapchain SwapchainKHR, pPr
 		unsafe.Pointer(&swapchain),
 		unsafe.Pointer(&pPresentWait2Info),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.waitForPresent2KHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.waitForPresent2KHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7197,7 +7195,7 @@ func (c *Commands) CreateBufferCollectionFUCHSIA(device Device, pCreateInfo *Buf
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pCollection),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createBufferCollectionFUCHSIA, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createBufferCollectionFUCHSIA, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7211,7 +7209,7 @@ func (c *Commands) SetBufferCollectionBufferConstraintsFUCHSIA(device Device, co
 		unsafe.Pointer(&collection),
 		unsafe.Pointer(&pBufferConstraintsInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.setBufferCollectionBufferConstraintsFUCHSIA, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.setBufferCollectionBufferConstraintsFUCHSIA, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7225,7 +7223,7 @@ func (c *Commands) SetBufferCollectionImageConstraintsFUCHSIA(device Device, col
 		unsafe.Pointer(&collection),
 		unsafe.Pointer(&pImageConstraintsInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.setBufferCollectionImageConstraintsFUCHSIA, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.setBufferCollectionImageConstraintsFUCHSIA, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7241,7 +7239,7 @@ func (c *Commands) DestroyBufferCollectionFUCHSIA(device Device, collection Buff
 	if c.destroyBufferCollectionFUCHSIA == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyBufferCollectionFUCHSIA, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyBufferCollectionFUCHSIA, nil, args[:])
 }
 
 // GetBufferCollectionPropertiesFUCHSIA wraps vkGetBufferCollectionPropertiesFUCHSIA.
@@ -7252,7 +7250,7 @@ func (c *Commands) GetBufferCollectionPropertiesFUCHSIA(device Device, collectio
 		unsafe.Pointer(&collection),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.getBufferCollectionPropertiesFUCHSIA, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.getBufferCollectionPropertiesFUCHSIA, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7267,7 +7265,7 @@ func (c *Commands) CreateCudaModuleNV(device Device, pCreateInfo *CudaModuleCrea
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pModule),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createCudaModuleNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createCudaModuleNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7282,7 +7280,7 @@ func (c *Commands) GetCudaModuleCacheNV(device Device, module CudaModuleNV, pCac
 		unsafe.Pointer(&pCacheSize),
 		unsafe.Pointer(&pCacheData),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtrPtr, c.getCudaModuleCacheNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtrPtr, c.getCudaModuleCacheNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7297,7 +7295,7 @@ func (c *Commands) CreateCudaFunctionNV(device Device, pCreateInfo *CudaFunction
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pFunction),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createCudaFunctionNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createCudaFunctionNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7313,7 +7311,7 @@ func (c *Commands) DestroyCudaModuleNV(device Device, module CudaModuleNV, pAllo
 	if c.destroyCudaModuleNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyCudaModuleNV, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyCudaModuleNV, nil, args[:])
 }
 
 // DestroyCudaFunctionNV wraps vkDestroyCudaFunctionNV.
@@ -7326,7 +7324,7 @@ func (c *Commands) DestroyCudaFunctionNV(device Device, function CudaFunctionNV,
 	if c.destroyCudaFunctionNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyCudaFunctionNV, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyCudaFunctionNV, nil, args[:])
 }
 
 // CmdCudaLaunchKernelNV wraps vkCmdCudaLaunchKernelNV.
@@ -7338,7 +7336,7 @@ func (c *Commands) CmdCudaLaunchKernelNV(commandBuffer CommandBuffer, pLaunchInf
 	if c.cmdCudaLaunchKernelNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdCudaLaunchKernelNV, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdCudaLaunchKernelNV, nil, args[:])
 }
 
 // CmdBeginRendering wraps vkCmdBeginRendering.
@@ -7350,7 +7348,7 @@ func (c *Commands) CmdBeginRendering(commandBuffer CommandBuffer, pRenderingInfo
 	if c.cmdBeginRendering == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdBeginRendering, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdBeginRendering, nil, args[:])
 }
 
 // CmdEndRendering wraps vkCmdEndRendering.
@@ -7361,7 +7359,7 @@ func (c *Commands) CmdEndRendering(commandBuffer CommandBuffer) {
 	if c.cmdEndRendering == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandle, c.cmdEndRendering, nil, args[:])
+	_, _ = call(&SigVoidHandle, c.cmdEndRendering, nil, args[:])
 }
 
 // CmdEndRendering2KHR wraps vkCmdEndRendering2KHR.
@@ -7373,7 +7371,7 @@ func (c *Commands) CmdEndRendering2KHR(commandBuffer CommandBuffer, pRenderingEn
 	if c.cmdEndRendering2KHR == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdEndRendering2KHR, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdEndRendering2KHR, nil, args[:])
 }
 
 // GetDescriptorSetLayoutHostMappingInfoVALVE wraps vkGetDescriptorSetLayoutHostMappingInfoVALVE.
@@ -7386,7 +7384,7 @@ func (c *Commands) GetDescriptorSetLayoutHostMappingInfoVALVE(device Device, pBi
 	if c.getDescriptorSetLayoutHostMappingInfoVALVE == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getDescriptorSetLayoutHostMappingInfoVALVE, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getDescriptorSetLayoutHostMappingInfoVALVE, nil, args[:])
 }
 
 // GetDescriptorSetHostMappingVALVE wraps vkGetDescriptorSetHostMappingVALVE.
@@ -7399,7 +7397,7 @@ func (c *Commands) GetDescriptorSetHostMappingVALVE(device Device, descriptorSet
 	if c.getDescriptorSetHostMappingVALVE == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.getDescriptorSetHostMappingVALVE, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.getDescriptorSetHostMappingVALVE, nil, args[:])
 }
 
 // CreateMicromapEXT wraps vkCreateMicromapEXT.
@@ -7411,7 +7409,7 @@ func (c *Commands) CreateMicromapEXT(device Device, pCreateInfo *MicromapCreateI
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pMicromap),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createMicromapEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createMicromapEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7427,7 +7425,7 @@ func (c *Commands) CmdBuildMicromapsEXT(commandBuffer CommandBuffer, infoCount u
 	if c.cmdBuildMicromapsEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32Ptr, c.cmdBuildMicromapsEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleU32Ptr, c.cmdBuildMicromapsEXT, nil, args[:])
 }
 
 // BuildMicromapsEXT wraps vkBuildMicromapsEXT.
@@ -7439,7 +7437,7 @@ func (c *Commands) BuildMicromapsEXT(device Device, deferredOperation DeferredOp
 		unsafe.Pointer(&infoCount),
 		unsafe.Pointer(&pInfos),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandleU32Ptr, c.buildMicromapsEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandleU32Ptr, c.buildMicromapsEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7455,7 +7453,7 @@ func (c *Commands) DestroyMicromapEXT(device Device, micromap MicromapEXT, pAllo
 	if c.destroyMicromapEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyMicromapEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyMicromapEXT, nil, args[:])
 }
 
 // CmdCopyMicromapEXT wraps vkCmdCopyMicromapEXT.
@@ -7467,7 +7465,7 @@ func (c *Commands) CmdCopyMicromapEXT(commandBuffer CommandBuffer, pInfo *CopyMi
 	if c.cmdCopyMicromapEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdCopyMicromapEXT, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdCopyMicromapEXT, nil, args[:])
 }
 
 // CopyMicromapEXT wraps vkCopyMicromapEXT.
@@ -7478,7 +7476,7 @@ func (c *Commands) CopyMicromapEXT(device Device, deferredOperation DeferredOper
 		unsafe.Pointer(&deferredOperation),
 		unsafe.Pointer(&pInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.copyMicromapEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.copyMicromapEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7493,7 +7491,7 @@ func (c *Commands) CmdCopyMicromapToMemoryEXT(commandBuffer CommandBuffer, pInfo
 	if c.cmdCopyMicromapToMemoryEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdCopyMicromapToMemoryEXT, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdCopyMicromapToMemoryEXT, nil, args[:])
 }
 
 // CopyMicromapToMemoryEXT wraps vkCopyMicromapToMemoryEXT.
@@ -7504,7 +7502,7 @@ func (c *Commands) CopyMicromapToMemoryEXT(device Device, deferredOperation Defe
 		unsafe.Pointer(&deferredOperation),
 		unsafe.Pointer(&pInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.copyMicromapToMemoryEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.copyMicromapToMemoryEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7519,7 +7517,7 @@ func (c *Commands) CmdCopyMemoryToMicromapEXT(commandBuffer CommandBuffer, pInfo
 	if c.cmdCopyMemoryToMicromapEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdCopyMemoryToMicromapEXT, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdCopyMemoryToMicromapEXT, nil, args[:])
 }
 
 // CopyMemoryToMicromapEXT wraps vkCopyMemoryToMicromapEXT.
@@ -7530,7 +7528,7 @@ func (c *Commands) CopyMemoryToMicromapEXT(device Device, deferredOperation Defe
 		unsafe.Pointer(&deferredOperation),
 		unsafe.Pointer(&pInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.copyMemoryToMicromapEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.copyMemoryToMicromapEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7550,7 +7548,7 @@ func (c *Commands) GetDeviceMicromapCompatibilityEXT(device Device, pVersionInfo
 	if c.getDeviceMicromapCompatibilityEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getDeviceMicromapCompatibilityEXT, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getDeviceMicromapCompatibilityEXT, nil, args[:])
 }
 
 // TODO: GetMicromapBuildSizesEXT - signature not yet supported: void(handle, handle, ptr, ptr)
@@ -7565,7 +7563,7 @@ func (c *Commands) GetShaderModuleIdentifierEXT(device Device, shaderModule Shad
 	if c.getShaderModuleIdentifierEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.getShaderModuleIdentifierEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.getShaderModuleIdentifierEXT, nil, args[:])
 }
 
 // GetShaderModuleCreateInfoIdentifierEXT wraps vkGetShaderModuleCreateInfoIdentifierEXT.
@@ -7578,7 +7576,7 @@ func (c *Commands) GetShaderModuleCreateInfoIdentifierEXT(device Device, pCreate
 	if c.getShaderModuleCreateInfoIdentifierEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getShaderModuleCreateInfoIdentifierEXT, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getShaderModuleCreateInfoIdentifierEXT, nil, args[:])
 }
 
 // TODO: GetImageSubresourceLayout2 - signature not yet supported: void(handle, handle, ptr, ptr)
@@ -7591,7 +7589,7 @@ func (c *Commands) GetPipelinePropertiesEXT(device Device, pPipelineInfo *Pipeli
 		unsafe.Pointer(&pPipelineInfo),
 		unsafe.Pointer(&pPipelineProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getPipelinePropertiesEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getPipelinePropertiesEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7606,7 +7604,7 @@ func (c *Commands) ExportMetalObjectsEXT(device Device, pMetalObjectsInfo *Expor
 	if c.exportMetalObjectsEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.exportMetalObjectsEXT, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.exportMetalObjectsEXT, nil, args[:])
 }
 
 // CmdBindTileMemoryQCOM wraps vkCmdBindTileMemoryQCOM.
@@ -7618,7 +7616,7 @@ func (c *Commands) CmdBindTileMemoryQCOM(commandBuffer CommandBuffer, pTileMemor
 	if c.cmdBindTileMemoryQCOM == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdBindTileMemoryQCOM, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdBindTileMemoryQCOM, nil, args[:])
 }
 
 // GetFramebufferTilePropertiesQCOM wraps vkGetFramebufferTilePropertiesQCOM.
@@ -7630,7 +7628,7 @@ func (c *Commands) GetFramebufferTilePropertiesQCOM(device Device, framebuffer F
 		unsafe.Pointer(&pPropertiesCount),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtrPtr, c.getFramebufferTilePropertiesQCOM, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtrPtr, c.getFramebufferTilePropertiesQCOM, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7644,7 +7642,7 @@ func (c *Commands) GetDynamicRenderingTilePropertiesQCOM(device Device, pRenderi
 		unsafe.Pointer(&pRenderingInfo),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getDynamicRenderingTilePropertiesQCOM, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getDynamicRenderingTilePropertiesQCOM, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7659,7 +7657,7 @@ func (c *Commands) GetPhysicalDeviceOpticalFlowImageFormatsNV(physicalDevice Phy
 		unsafe.Pointer(&pFormatCount),
 		unsafe.Pointer(&pImageFormatProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.getPhysicalDeviceOpticalFlowImageFormatsNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.getPhysicalDeviceOpticalFlowImageFormatsNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7674,7 +7672,7 @@ func (c *Commands) CreateOpticalFlowSessionNV(device Device, pCreateInfo *Optica
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSession),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createOpticalFlowSessionNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createOpticalFlowSessionNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7690,7 +7688,7 @@ func (c *Commands) DestroyOpticalFlowSessionNV(device Device, session OpticalFlo
 	if c.destroyOpticalFlowSessionNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyOpticalFlowSessionNV, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyOpticalFlowSessionNV, nil, args[:])
 }
 
 // TODO: BindOpticalFlowSessionImageNV - signature not yet supported: Result(handle, handle, handle, handle, u32)
@@ -7705,7 +7703,7 @@ func (c *Commands) CmdOpticalFlowExecuteNV(commandBuffer CommandBuffer, session 
 	if c.cmdOpticalFlowExecuteNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.cmdOpticalFlowExecuteNV, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.cmdOpticalFlowExecuteNV, nil, args[:])
 }
 
 // GetDeviceFaultInfoEXT wraps vkGetDeviceFaultInfoEXT.
@@ -7716,7 +7714,7 @@ func (c *Commands) GetDeviceFaultInfoEXT(device Device, pFaultCounts *DeviceFaul
 		unsafe.Pointer(&pFaultCounts),
 		unsafe.Pointer(&pFaultInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getDeviceFaultInfoEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getDeviceFaultInfoEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7731,7 +7729,7 @@ func (c *Commands) CmdSetDepthBias2EXT(commandBuffer CommandBuffer, pDepthBiasIn
 	if c.cmdSetDepthBias2EXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdSetDepthBias2EXT, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdSetDepthBias2EXT, nil, args[:])
 }
 
 // ReleaseSwapchainImagesKHR wraps vkReleaseSwapchainImagesKHR.
@@ -7741,7 +7739,7 @@ func (c *Commands) ReleaseSwapchainImagesKHR(device Device, pReleaseInfo *Releas
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pReleaseInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.releaseSwapchainImagesKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.releaseSwapchainImagesKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7757,7 +7755,7 @@ func (c *Commands) GetDeviceImageSubresourceLayout(device Device, pInfo *DeviceI
 	if c.getDeviceImageSubresourceLayout == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getDeviceImageSubresourceLayout, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getDeviceImageSubresourceLayout, nil, args[:])
 }
 
 // MapMemory2 wraps vkMapMemory2.
@@ -7768,7 +7766,7 @@ func (c *Commands) MapMemory2(device Device, pMemoryMapInfo *MemoryMapInfo, ppDa
 		unsafe.Pointer(&pMemoryMapInfo),
 		unsafe.Pointer(&ppData),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.mapMemory2, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.mapMemory2, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7781,7 +7779,7 @@ func (c *Commands) UnmapMemory2(device Device, pMemoryUnmapInfo *MemoryUnmapInfo
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pMemoryUnmapInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.unmapMemory2, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.unmapMemory2, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7797,7 +7795,7 @@ func (c *Commands) CreateShadersEXT(device Device, createInfoCount uint32, pCrea
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pShaders),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32PtrPtrPtr, c.createShadersEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32PtrPtrPtr, c.createShadersEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7813,7 +7811,7 @@ func (c *Commands) DestroyShaderEXT(device Device, shader ShaderEXT, pAllocator 
 	if c.destroyShaderEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyShaderEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyShaderEXT, nil, args[:])
 }
 
 // GetShaderBinaryDataEXT wraps vkGetShaderBinaryDataEXT.
@@ -7825,7 +7823,7 @@ func (c *Commands) GetShaderBinaryDataEXT(device Device, shader ShaderEXT, pData
 		unsafe.Pointer(&pDataSize),
 		unsafe.Pointer(&pData),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtrPtr, c.getShaderBinaryDataEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtrPtr, c.getShaderBinaryDataEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7841,7 +7839,7 @@ func (c *Commands) SetSwapchainPresentTimingQueueSizeEXT(device Device, swapchai
 		unsafe.Pointer(&swapchain),
 		unsafe.Pointer(&size),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandleU32, c.setSwapchainPresentTimingQueueSizeEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandleU32, c.setSwapchainPresentTimingQueueSizeEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7856,7 +7854,7 @@ func (c *Commands) GetSwapchainTimingPropertiesEXT(device Device, swapchain Swap
 		unsafe.Pointer(&pSwapchainTimingProperties),
 		unsafe.Pointer(&pSwapchainTimingPropertiesCounter),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtrPtr, c.getSwapchainTimingPropertiesEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtrPtr, c.getSwapchainTimingPropertiesEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7871,7 +7869,7 @@ func (c *Commands) GetSwapchainTimeDomainPropertiesEXT(device Device, swapchain 
 		unsafe.Pointer(&pSwapchainTimeDomainProperties),
 		unsafe.Pointer(&pTimeDomainsCounter),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtrPtr, c.getSwapchainTimeDomainPropertiesEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtrPtr, c.getSwapchainTimeDomainPropertiesEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7885,7 +7883,7 @@ func (c *Commands) GetPastPresentationTimingEXT(device Device, pPastPresentation
 		unsafe.Pointer(&pPastPresentationTimingInfo),
 		unsafe.Pointer(&pPastPresentationTimingProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getPastPresentationTimingEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getPastPresentationTimingEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7899,7 +7897,7 @@ func (c *Commands) GetScreenBufferPropertiesQNX(device Device, buffer *ScreenBuf
 		unsafe.Pointer(&buffer),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getScreenBufferPropertiesQNX, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getScreenBufferPropertiesQNX, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7913,7 +7911,7 @@ func (c *Commands) GetPhysicalDeviceCooperativeMatrixPropertiesKHR(physicalDevic
 		unsafe.Pointer(&pPropertyCount),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getPhysicalDeviceCooperativeMatrixPropertiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getPhysicalDeviceCooperativeMatrixPropertiesKHR, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7927,7 +7925,7 @@ func (c *Commands) GetExecutionGraphPipelineScratchSizeAMDX(device Device, execu
 		unsafe.Pointer(&executionGraph),
 		unsafe.Pointer(&pSizeInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.getExecutionGraphPipelineScratchSizeAMDX, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.getExecutionGraphPipelineScratchSizeAMDX, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7942,7 +7940,7 @@ func (c *Commands) GetExecutionGraphPipelineNodeIndexAMDX(device Device, executi
 		unsafe.Pointer(&pNodeInfo),
 		unsafe.Pointer(&pNodeIndex),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtrPtr, c.getExecutionGraphPipelineNodeIndexAMDX, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtrPtr, c.getExecutionGraphPipelineNodeIndexAMDX, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7959,7 +7957,7 @@ func (c *Commands) CreateExecutionGraphPipelinesAMDX(device Device, pipelineCach
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pPipelines),
 	}
-	if _, err := ffi.CallFunction(&SigResultCreatePipelines, c.createExecutionGraphPipelinesAMDX, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultCreatePipelines, c.createExecutionGraphPipelinesAMDX, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -7982,7 +7980,7 @@ func (c *Commands) CmdBindDescriptorSets2(commandBuffer CommandBuffer, pBindDesc
 	if c.cmdBindDescriptorSets2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdBindDescriptorSets2, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdBindDescriptorSets2, nil, args[:])
 }
 
 // CmdPushConstants2 wraps vkCmdPushConstants2.
@@ -7994,7 +7992,7 @@ func (c *Commands) CmdPushConstants2(commandBuffer CommandBuffer, pPushConstants
 	if c.cmdPushConstants2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdPushConstants2, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdPushConstants2, nil, args[:])
 }
 
 // CmdPushDescriptorSet2 wraps vkCmdPushDescriptorSet2.
@@ -8006,7 +8004,7 @@ func (c *Commands) CmdPushDescriptorSet2(commandBuffer CommandBuffer, pPushDescr
 	if c.cmdPushDescriptorSet2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdPushDescriptorSet2, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdPushDescriptorSet2, nil, args[:])
 }
 
 // CmdPushDescriptorSetWithTemplate2 wraps vkCmdPushDescriptorSetWithTemplate2.
@@ -8018,7 +8016,7 @@ func (c *Commands) CmdPushDescriptorSetWithTemplate2(commandBuffer CommandBuffer
 	if c.cmdPushDescriptorSetWithTemplate2 == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdPushDescriptorSetWithTemplate2, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdPushDescriptorSetWithTemplate2, nil, args[:])
 }
 
 // CmdSetDescriptorBufferOffsets2EXT wraps vkCmdSetDescriptorBufferOffsets2EXT.
@@ -8030,7 +8028,7 @@ func (c *Commands) CmdSetDescriptorBufferOffsets2EXT(commandBuffer CommandBuffer
 	if c.cmdSetDescriptorBufferOffsets2EXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdSetDescriptorBufferOffsets2EXT, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdSetDescriptorBufferOffsets2EXT, nil, args[:])
 }
 
 // CmdBindDescriptorBufferEmbeddedSamplers2EXT wraps vkCmdBindDescriptorBufferEmbeddedSamplers2EXT.
@@ -8042,7 +8040,7 @@ func (c *Commands) CmdBindDescriptorBufferEmbeddedSamplers2EXT(commandBuffer Com
 	if c.cmdBindDescriptorBufferEmbeddedSamplers2EXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdBindDescriptorBufferEmbeddedSamplers2EXT, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdBindDescriptorBufferEmbeddedSamplers2EXT, nil, args[:])
 }
 
 // SetLatencySleepModeNV wraps vkSetLatencySleepModeNV.
@@ -8053,7 +8051,7 @@ func (c *Commands) SetLatencySleepModeNV(device Device, swapchain SwapchainKHR, 
 		unsafe.Pointer(&swapchain),
 		unsafe.Pointer(&pSleepModeInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.setLatencySleepModeNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.setLatencySleepModeNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -8067,7 +8065,7 @@ func (c *Commands) LatencySleepNV(device Device, swapchain SwapchainKHR, pSleepI
 		unsafe.Pointer(&swapchain),
 		unsafe.Pointer(&pSleepInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtr, c.latencySleepNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtr, c.latencySleepNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -8083,7 +8081,7 @@ func (c *Commands) SetLatencyMarkerNV(device Device, swapchain SwapchainKHR, pLa
 	if c.setLatencyMarkerNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.setLatencyMarkerNV, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.setLatencyMarkerNV, nil, args[:])
 }
 
 // GetLatencyTimingsNV wraps vkGetLatencyTimingsNV.
@@ -8096,7 +8094,7 @@ func (c *Commands) GetLatencyTimingsNV(device Device, swapchain SwapchainKHR, pL
 	if c.getLatencyTimingsNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.getLatencyTimingsNV, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.getLatencyTimingsNV, nil, args[:])
 }
 
 // QueueNotifyOutOfBandNV wraps vkQueueNotifyOutOfBandNV.
@@ -8108,7 +8106,7 @@ func (c *Commands) QueueNotifyOutOfBandNV(queue Queue, pQueueTypeInfo *OutOfBand
 	if c.queueNotifyOutOfBandNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.queueNotifyOutOfBandNV, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.queueNotifyOutOfBandNV, nil, args[:])
 }
 
 // CmdSetRenderingAttachmentLocations wraps vkCmdSetRenderingAttachmentLocations.
@@ -8120,7 +8118,7 @@ func (c *Commands) CmdSetRenderingAttachmentLocations(commandBuffer CommandBuffe
 	if c.cmdSetRenderingAttachmentLocations == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdSetRenderingAttachmentLocations, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdSetRenderingAttachmentLocations, nil, args[:])
 }
 
 // CmdSetRenderingInputAttachmentIndices wraps vkCmdSetRenderingInputAttachmentIndices.
@@ -8132,7 +8130,7 @@ func (c *Commands) CmdSetRenderingInputAttachmentIndices(commandBuffer CommandBu
 	if c.cmdSetRenderingInputAttachmentIndices == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdSetRenderingInputAttachmentIndices, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdSetRenderingInputAttachmentIndices, nil, args[:])
 }
 
 // CmdSetDepthClampRangeEXT wraps vkCmdSetDepthClampRangeEXT.
@@ -8145,7 +8143,7 @@ func (c *Commands) CmdSetDepthClampRangeEXT(commandBuffer CommandBuffer, depthCl
 	if c.cmdSetDepthClampRangeEXT == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.cmdSetDepthClampRangeEXT, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.cmdSetDepthClampRangeEXT, nil, args[:])
 }
 
 // GetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV wraps vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV.
@@ -8156,7 +8154,7 @@ func (c *Commands) GetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertie
 		unsafe.Pointer(&pPropertyCount),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -8170,7 +8168,7 @@ func (c *Commands) GetMemoryMetalHandleEXT(device Device, pGetMetalHandleInfo *M
 		unsafe.Pointer(&pGetMetalHandleInfo),
 		unsafe.Pointer(&pHandle),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getMemoryMetalHandleEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getMemoryMetalHandleEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -8185,7 +8183,7 @@ func (c *Commands) GetMemoryMetalHandlePropertiesEXT(device Device, handleType E
 		unsafe.Pointer(&pHandle),
 		unsafe.Pointer(&pMemoryMetalHandleProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleHandlePtrPtr, c.getMemoryMetalHandlePropertiesEXT, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleHandlePtrPtr, c.getMemoryMetalHandlePropertiesEXT, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -8199,7 +8197,7 @@ func (c *Commands) GetPhysicalDeviceCooperativeVectorPropertiesNV(physicalDevice
 		unsafe.Pointer(&pPropertyCount),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getPhysicalDeviceCooperativeVectorPropertiesNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getPhysicalDeviceCooperativeVectorPropertiesNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -8212,7 +8210,7 @@ func (c *Commands) ConvertCooperativeVectorMatrixNV(device Device, pInfo *Conver
 		unsafe.Pointer(&device),
 		unsafe.Pointer(&pInfo),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtr, c.convertCooperativeVectorMatrixNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtr, c.convertCooperativeVectorMatrixNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -8228,7 +8226,7 @@ func (c *Commands) CmdConvertCooperativeVectorMatrixNV(commandBuffer CommandBuff
 	if c.cmdConvertCooperativeVectorMatrixNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleU32Ptr, c.cmdConvertCooperativeVectorMatrixNV, nil, args[:])
+	_, _ = call(&SigVoidHandleU32Ptr, c.cmdConvertCooperativeVectorMatrixNV, nil, args[:])
 }
 
 // CmdDispatchTileQCOM wraps vkCmdDispatchTileQCOM.
@@ -8240,7 +8238,7 @@ func (c *Commands) CmdDispatchTileQCOM(commandBuffer CommandBuffer, pDispatchTil
 	if c.cmdDispatchTileQCOM == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdDispatchTileQCOM, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdDispatchTileQCOM, nil, args[:])
 }
 
 // CmdBeginPerTileExecutionQCOM wraps vkCmdBeginPerTileExecutionQCOM.
@@ -8252,7 +8250,7 @@ func (c *Commands) CmdBeginPerTileExecutionQCOM(commandBuffer CommandBuffer, pPe
 	if c.cmdBeginPerTileExecutionQCOM == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdBeginPerTileExecutionQCOM, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdBeginPerTileExecutionQCOM, nil, args[:])
 }
 
 // CmdEndPerTileExecutionQCOM wraps vkCmdEndPerTileExecutionQCOM.
@@ -8264,7 +8262,7 @@ func (c *Commands) CmdEndPerTileExecutionQCOM(commandBuffer CommandBuffer, pPerT
 	if c.cmdEndPerTileExecutionQCOM == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdEndPerTileExecutionQCOM, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdEndPerTileExecutionQCOM, nil, args[:])
 }
 
 // CreateExternalComputeQueueNV wraps vkCreateExternalComputeQueueNV.
@@ -8276,7 +8274,7 @@ func (c *Commands) CreateExternalComputeQueueNV(device Device, pCreateInfo *Exte
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pExternalQueue),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createExternalComputeQueueNV, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createExternalComputeQueueNV, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -8292,7 +8290,7 @@ func (c *Commands) DestroyExternalComputeQueueNV(device Device, externalQueue Ex
 	if c.destroyExternalComputeQueueNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyExternalComputeQueueNV, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyExternalComputeQueueNV, nil, args[:])
 }
 
 // GetExternalComputeQueueDataNV wraps vkGetExternalComputeQueueDataNV.
@@ -8305,7 +8303,7 @@ func (c *Commands) GetExternalComputeQueueDataNV(externalQueue ExternalComputeQu
 	if c.getExternalComputeQueueDataNV == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getExternalComputeQueueDataNV, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getExternalComputeQueueDataNV, nil, args[:])
 }
 
 // CreateTensorARM wraps vkCreateTensorARM.
@@ -8317,7 +8315,7 @@ func (c *Commands) CreateTensorARM(device Device, pCreateInfo *TensorCreateInfoA
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pTensor),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createTensorARM, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createTensorARM, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -8333,7 +8331,7 @@ func (c *Commands) DestroyTensorARM(device Device, tensor TensorARM, pAllocator 
 	if c.destroyTensorARM == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyTensorARM, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyTensorARM, nil, args[:])
 }
 
 // CreateTensorViewARM wraps vkCreateTensorViewARM.
@@ -8345,7 +8343,7 @@ func (c *Commands) CreateTensorViewARM(device Device, pCreateInfo *TensorViewCre
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pView),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createTensorViewARM, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createTensorViewARM, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -8361,7 +8359,7 @@ func (c *Commands) DestroyTensorViewARM(device Device, tensorView TensorViewARM,
 	if c.destroyTensorViewARM == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyTensorViewARM, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyTensorViewARM, nil, args[:])
 }
 
 // GetTensorMemoryRequirementsARM wraps vkGetTensorMemoryRequirementsARM.
@@ -8374,7 +8372,7 @@ func (c *Commands) GetTensorMemoryRequirementsARM(device Device, pInfo *TensorMe
 	if c.getTensorMemoryRequirementsARM == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getTensorMemoryRequirementsARM, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getTensorMemoryRequirementsARM, nil, args[:])
 }
 
 // BindTensorMemoryARM wraps vkBindTensorMemoryARM.
@@ -8385,7 +8383,7 @@ func (c *Commands) BindTensorMemoryARM(device Device, bindInfoCount uint32, pBin
 		unsafe.Pointer(&bindInfoCount),
 		unsafe.Pointer(&pBindInfos),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32Ptr, c.bindTensorMemoryARM, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32Ptr, c.bindTensorMemoryARM, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -8401,7 +8399,7 @@ func (c *Commands) GetDeviceTensorMemoryRequirementsARM(device Device, pInfo *De
 	if c.getDeviceTensorMemoryRequirementsARM == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getDeviceTensorMemoryRequirementsARM, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getDeviceTensorMemoryRequirementsARM, nil, args[:])
 }
 
 // CmdCopyTensorARM wraps vkCmdCopyTensorARM.
@@ -8413,7 +8411,7 @@ func (c *Commands) CmdCopyTensorARM(commandBuffer CommandBuffer, pCopyTensorInfo
 	if c.cmdCopyTensorARM == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtr, c.cmdCopyTensorARM, nil, args[:])
+	_, _ = call(&SigVoidHandlePtr, c.cmdCopyTensorARM, nil, args[:])
 }
 
 // GetTensorOpaqueCaptureDescriptorDataARM wraps vkGetTensorOpaqueCaptureDescriptorDataARM.
@@ -8424,7 +8422,7 @@ func (c *Commands) GetTensorOpaqueCaptureDescriptorDataARM(device Device, pInfo 
 		unsafe.Pointer(&pInfo),
 		unsafe.Pointer(&pData),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getTensorOpaqueCaptureDescriptorDataARM, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getTensorOpaqueCaptureDescriptorDataARM, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -8438,7 +8436,7 @@ func (c *Commands) GetTensorViewOpaqueCaptureDescriptorDataARM(device Device, pI
 		unsafe.Pointer(&pInfo),
 		unsafe.Pointer(&pData),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getTensorViewOpaqueCaptureDescriptorDataARM, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getTensorViewOpaqueCaptureDescriptorDataARM, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -8454,7 +8452,7 @@ func (c *Commands) GetPhysicalDeviceExternalTensorPropertiesARM(physicalDevice P
 	if c.getPhysicalDeviceExternalTensorPropertiesARM == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getPhysicalDeviceExternalTensorPropertiesARM, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getPhysicalDeviceExternalTensorPropertiesARM, nil, args[:])
 }
 
 // TODO: CreateDataGraphPipelinesARM - signature not yet supported: Result(handle, handle, handle, u32, ptr, ptr, ptr)
@@ -8468,7 +8466,7 @@ func (c *Commands) CreateDataGraphPipelineSessionARM(device Device, pCreateInfo 
 		unsafe.Pointer(&pAllocator),
 		unsafe.Pointer(&pSession),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.createDataGraphPipelineSessionARM, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.createDataGraphPipelineSessionARM, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -8483,7 +8481,7 @@ func (c *Commands) GetDataGraphPipelineSessionBindPointRequirementsARM(device De
 		unsafe.Pointer(&pBindPointRequirementCount),
 		unsafe.Pointer(&pBindPointRequirements),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.getDataGraphPipelineSessionBindPointRequirementsARM, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.getDataGraphPipelineSessionBindPointRequirementsARM, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -8499,7 +8497,7 @@ func (c *Commands) GetDataGraphPipelineSessionMemoryRequirementsARM(device Devic
 	if c.getDataGraphPipelineSessionMemoryRequirementsARM == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getDataGraphPipelineSessionMemoryRequirementsARM, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getDataGraphPipelineSessionMemoryRequirementsARM, nil, args[:])
 }
 
 // BindDataGraphPipelineSessionMemoryARM wraps vkBindDataGraphPipelineSessionMemoryARM.
@@ -8510,7 +8508,7 @@ func (c *Commands) BindDataGraphPipelineSessionMemoryARM(device Device, bindInfo
 		unsafe.Pointer(&bindInfoCount),
 		unsafe.Pointer(&pBindInfos),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32Ptr, c.bindDataGraphPipelineSessionMemoryARM, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32Ptr, c.bindDataGraphPipelineSessionMemoryARM, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -8526,7 +8524,7 @@ func (c *Commands) DestroyDataGraphPipelineSessionARM(device Device, session Dat
 	if c.destroyDataGraphPipelineSessionARM == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.destroyDataGraphPipelineSessionARM, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.destroyDataGraphPipelineSessionARM, nil, args[:])
 }
 
 // CmdDispatchDataGraphARM wraps vkCmdDispatchDataGraphARM.
@@ -8539,7 +8537,7 @@ func (c *Commands) CmdDispatchDataGraphARM(commandBuffer CommandBuffer, session 
 	if c.cmdDispatchDataGraphARM == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandleHandlePtr, c.cmdDispatchDataGraphARM, nil, args[:])
+	_, _ = call(&SigVoidHandleHandlePtr, c.cmdDispatchDataGraphARM, nil, args[:])
 }
 
 // GetDataGraphPipelineAvailablePropertiesARM wraps vkGetDataGraphPipelineAvailablePropertiesARM.
@@ -8551,7 +8549,7 @@ func (c *Commands) GetDataGraphPipelineAvailablePropertiesARM(device Device, pPi
 		unsafe.Pointer(&pPropertiesCount),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtrPtr, c.getDataGraphPipelineAvailablePropertiesARM, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtrPtr, c.getDataGraphPipelineAvailablePropertiesARM, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -8568,7 +8566,7 @@ func (c *Commands) GetPhysicalDeviceQueueFamilyDataGraphPropertiesARM(physicalDe
 		unsafe.Pointer(&pQueueFamilyDataGraphPropertyCount),
 		unsafe.Pointer(&pQueueFamilyDataGraphProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32PtrPtr, c.getPhysicalDeviceQueueFamilyDataGraphPropertiesARM, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32PtrPtr, c.getPhysicalDeviceQueueFamilyDataGraphPropertiesARM, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -8584,7 +8582,7 @@ func (c *Commands) GetPhysicalDeviceQueueFamilyDataGraphProcessingEngineProperti
 	if c.getPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM == nil {
 		return
 	}
-	_, _ = ffi.CallFunction(&SigVoidHandlePtrPtr, c.getPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM, nil, args[:])
+	_, _ = call(&SigVoidHandlePtrPtr, c.getPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM, nil, args[:])
 }
 
 // GetNativeBufferPropertiesOHOS wraps vkGetNativeBufferPropertiesOHOS.
@@ -8595,7 +8593,7 @@ func (c *Commands) GetNativeBufferPropertiesOHOS(device Device, buffer *OH_Nativ
 		unsafe.Pointer(&buffer),
 		unsafe.Pointer(&pProperties),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getNativeBufferPropertiesOHOS, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getNativeBufferPropertiesOHOS, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -8609,7 +8607,7 @@ func (c *Commands) GetMemoryNativeBufferOHOS(device Device, pInfo *MemoryGetNati
 		unsafe.Pointer(&pInfo),
 		unsafe.Pointer(&pBuffer),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandlePtrPtr, c.getMemoryNativeBufferOHOS, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandlePtrPtr, c.getMemoryNativeBufferOHOS, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
@@ -8631,7 +8629,7 @@ func (c *Commands) EnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegion
 		unsafe.Pointer(&pCounters),
 		unsafe.Pointer(&pCounterDescriptions),
 	}
-	if _, err := ffi.CallFunction(&SigResultHandleU32PtrPtrPtr, c.enumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM, unsafe.Pointer(&result), args[:]); err != nil {
+	if _, err := call(&SigResultHandleU32PtrPtrPtr, c.enumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM, unsafe.Pointer(&result), args[:]); err != nil {
 		return ErrorInitializationFailed
 	}
 	return Result(result)
